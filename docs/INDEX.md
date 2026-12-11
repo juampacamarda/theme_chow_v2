@@ -16,6 +16,10 @@
 | 4 | [Configuración SCF](04-acf-config.md) | Grupos de campos, páginas de opciones, auto-sync JSON, variables CSS desde SCF |
 | 5 | [Protocolos](05-protocolos.md) | Protocolos paso a paso para: crear una demo, agregar un estilo de card, crear página flexible, extender el theme |
 | 6 | [Flujo OpenDesign ↔ OpenCode](06-flujo-trabajo-diseno.md) | Pipeline completo diseño→implementación con IA. Proceso DESIGN.md → prompt. Handoff protocol entre herramientas. |
+| 7 | [Frontend del Theme](07-opendesign-frontend.md) | Contrato técnico de `chow-frontend` (agente interno) y estándar para integrar prototipos de OpenDesign (app externa): límites, tokens, protocolos, accesibilidad, performance y entrega. |
+| 8 | [Agentes Front y Back](08-agentes-front-back.md) | Roster de agentes `chow-lead`, `chow-frontend` y `chow-backend`, matriz de alcance y protocolo de comunicación recíproca. Incluye el log de pedidos en [`agents/HANDOFF.md`](agents/HANDOFF.md). |
+| 9 | [Brief para OpenDesign](09-opendesign-brief.md) | Brief portable para pegar en OpenDesign: sistema de diseño, reglas de código, componentes, formato de prototipo `prototypes/{slug}/` y criterios de aceptación. |
+| 10 | [Template de revisión visual](10-visual-review-template.md) | Formato para que `chow-lead` documente capturas y hallazgos visuales, y arme el brief ejecutable para OpenDesign. |
 
 ---
 

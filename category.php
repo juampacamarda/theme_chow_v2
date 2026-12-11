@@ -1,8 +1,8 @@
 <!-- Archivo de cabecera global de Wordpress -->
 <?php get_header(); ?>
- <div class="heading-cat"  style = "background-position: center; background-color:#971623; background-size: cover; height: 250px;">
-    
-     <h2 class="cursiva" style="font-weight:900; color:#fff"><?php single_cat_title(); ?></h2>
+<main class="site-content">
+ <div class="heading-cat" style="background-position: center; background-color: var(--chow_ppal); background-size: cover; height: 250px;">
+     <h2 class="cursiva" style="font-weight:900; color: var(--chow-on-brand, #fff)"><?php single_cat_title(); ?></h2>
   </div>
   <!-- Título de categoría -->
 <section id="categorypost">
@@ -20,9 +20,8 @@
           <a href="<?php the_permalink(); ?>">
               <div <?php post_class('card'); ?>>
                   <?php if ( has_post_thumbnail() ) { ?>
-                  <div class="card-img-top ficha-thumbnail" style = "background-position: center; background-image: url(<?php echo get_the_post_thumbnail_url($post_id); ?>); background-size: cover; height: 200px;"></div>
+                  <div class="card-img-top ficha-thumbnail" style="background-position: center; background-image: url(<?php echo esc_url( get_the_post_thumbnail_url( get_the_ID() ) ); ?>); background-size: cover; height: 200px;"></div>
                   <div class="hover card-img-top">
-                      <img src="<?php echo get_template_directory_uri(); ?>/assets/img/iso-blanco.png" alt="Logo-Outlet" class="img-fluid d-block">
                       <h3>Leer Más</h3>
                   </div>
                   <?php } ?>
@@ -31,7 +30,7 @@
                     <p><?php the_excerpt(); ?></p>
                   </div>
                   <div class="card-footer">
-                      <time datatime="<?php the_time('Y-m-j'); ?>"><?php the_time('j F, Y'); ?></time>
+                      <time datetime="<?php the_time('Y-m-j'); ?>"><?php the_time('j F, Y'); ?></time>
                       <?php the_category (); ?>
                   </div>
               </div>
@@ -52,5 +51,6 @@
 <?php endif; ?>
 </div>
 </section>
+</main>
 <!-- Archivo de pié global de Wordpress -->
 <?php get_footer(); ?>

@@ -105,7 +105,7 @@ ul.products li.product.chow-product-card-03,
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--chow_ppal, #D60B52) !important;
+  color: var(--chow_txt) !important;
   background: transparent !important;
   text-align: left;
   padding: 0 !important;
@@ -113,7 +113,7 @@ ul.products li.product.chow-product-card-03,
 
 .chow-product-card-03 .chow-card-category {
   font-size: 0.8rem;
-  color: #999;
+  color: #5f5f5f;
   line-height: 1.4;
 }
 
@@ -141,7 +141,7 @@ ul.products li.product.chow-product-card-03,
 .chow-product-card-03 .chow-card-price {
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--chow_ppal, #D60B52) !important;
+  color: var(--chow_txt) !important;
   background: transparent !important;
   margin: 0.3rem 0;
   text-align: left;
@@ -149,7 +149,7 @@ ul.products li.product.chow-product-card-03,
 }
 
 .chow-product-card-03 .chow-card-price del {
-  color: #999;
+  color: #5f5f5f;
   font-weight: 400;
   font-size: 0.9rem;
 }
@@ -177,7 +177,7 @@ ul.products li.product.chow-product-card-03,
   border-radius: 4px;
   border: 1px solid var(--chow_ppal, #D60B52);
   background-color: var(--chow_ppal, #D60B52);
-  color: #fff;
+  color: var(--chow-on-brand, #fff);
   text-decoration: none;
   transition: all 0.3s ease;
   font-weight: 500;
@@ -198,7 +198,7 @@ ul.products li.product.chow-product-card-03,
 
 .chow-product-card-03 .chow-card-actions .chow-btn-view:hover {
   background-color: var(--chow_ppal, #D60B52);
-  color: #fff;
+  color: var(--chow-on-brand, #fff);
 }
 
 /* Accesibilidad: focus visible */
@@ -311,7 +311,7 @@ h4.tienda-tittle {
     padding: 10px;
     background-color: var(--chow_secundario);
     text-align: center;
-    color: #fff!important;
+    color: var(--chow-on-secondary, #fff)!important;
     font-weight: 500;
     margin: 0;
 }
@@ -395,7 +395,7 @@ h4.tienda-tittle {
  .woocommerce input.button {
     background: var(--chow_ppal);
     border-radius: 15px;
-    color: var(--chow_blanco);
+    color: var(--chow-on-brand, #fff);
     font-size: 16px;
     font-weight: unset!important;
     padding: 10px 15px;
@@ -414,7 +414,7 @@ h4.tienda-tittle {
 
 .woocommerce a.button:hover, .woocommerce a.button:focus {
     background-color: var(--chow_secundario)!important;
-    color: var(--chow_blanco);
+    color: var(--chow-on-secondary, #fff);
 }
 
 a.added_to_cart.wc-forward {
@@ -441,17 +441,17 @@ a.added_to_cart.wc-forward {
     border: none;
     background-color: var(--chow_secundario);
     margin: 10px 0;
-    color: #fff;
+    color: var(--chow-on-secondary, #fff);
     border-radius: 7px;
     box-shadow:1px 2px 2px #1c1c1c
 }
 
 .woocommerce-info a.showcoupon {
-    color: #fff;
+    color: var(--chow-on-secondary, #fff);
 }
 
 .woocommerce-info::before {
-    color: #fff;
+    color: var(--chow-on-secondary, #fff);
 }
 
 input[type='radio'] {
@@ -494,7 +494,7 @@ input[type='radio']:hover {
 }
 
 .woocommerce div.product p.price, .woocommerce div.product span.price {
-    color: var(--chow_ppal);
+    color: var(--chow_txt);
     font-size: 1.25em;
 }
 
@@ -542,7 +542,8 @@ input[type='radio']:checked:before {
 .woocommerce a.button.alt, 
 .woocommerce button.button.alt, 
 .woocommerce input.button.alt {
-    background-color: var(--chow_ppal);  
+    background-color: var(--chow_ppal);
+    color: var(--chow-on-brand, #fff);
 }
 
 .woocommerce #respond input#submit.alt:hover,
@@ -566,7 +567,7 @@ input[type='radio']:checked:before {
 
 .woocommerce .woocommerce-message .button {
     background-color: var(--chow_ppal);
-    color: var(--chow_blanco);
+    color: var(--chow-on-brand, #fff);
     transition: all ease .8s;
 }
 
@@ -577,7 +578,7 @@ input[type='radio']:checked:before {
 
 table.shop_table thead {
     background-color: var(--chow_ppal);
-    color: #fff;
+    color: var(--chow-on-brand, #fff);
 }
 
 .woocommerce-cart-form {
@@ -591,7 +592,7 @@ input#coupon_code {
 .coupon button.button {
     background-color: var(--chow_secundario);
     margin-left: 10px;
-    color: #fff;
+    color: var(--chow-on-secondary, #fff);
     letter-spacing: 1px;
 }
 
@@ -600,7 +601,7 @@ td.product-name a {
 }
 
 table.shop_table a {
-    color: var(--chow_secundario);
+    color: var(--chow_txt);
 }
 /*Estilos del Archivo de productos*/
 
@@ -609,7 +610,7 @@ h1.woocommerce-products-header__title.page-title {
     text-align: center;
     display: block;
     padding: 21px;
-    color: var(--chow_ppal);
+    color: var(--chow_txt);
     font-weight: 400;
     font-family: 'Raleway', sans-serif;
     text-transform: uppercase;
@@ -644,19 +645,21 @@ form.checkout.woocommerce-checkout.customize-unpreviewable .form-row {
     display: block;
    
 }
+/* Marco único de card: el borde/sombra/radio los define
+   .chow-product-card-01 en chow-components.css. Acá solo se garantiza que la
+   li ocupe su celda y no imponga un segundo marco ni una altura fija. */
 ul.products li.product, .woocommerce-page ul.products li.product {
-    background-color: #fff;
-    height: 100%;
+    background-color: var(--chow_blanco);
     display: flex;
     flex-direction: column;
-    flex-wrap: wrap;
-    min-height: 368px;
+    min-height: 0;
     height: auto;
-    box-shadow:0 3px 4px lightslategrey;
-    padding-bottom:10px;
+    padding-bottom: 0;
     overflow: hidden;
-    border-radius: 5px;
+    border-radius: var(--chow-card-radius, 4px);
+    box-shadow: var(--chow-card-shadow, 0 1px 2px rgba(0,0,0,0.05));
 }
+ul.products li.product { width: 100%; }
 .woocommerce nav.woocommerce-pagination ul li a, .woocommerce nav.woocommerce-pagination ul li span{
     color:var(--chow_txt);
 }
@@ -726,7 +729,7 @@ h2.woocommerce-loop-product__title {
     display: block;
     padding: 10px 0 0!important;
     background: rgb(255 255 255)!important;
-    color: var(--chow_ppal);
+    color: var(--chow_txt);
     margin: unset!important;
     text-align: center;
     margin: unset!important;
@@ -744,7 +747,7 @@ img.attachment-woocommerce_thumbnail.size-woocommerce_thumbnail {
 
 span.price {
     background: rgb(255 255 255)!important;
-    color: var(--chow_secundario)!important;
+    color: var(--chow_txt)!important;
     display: block;
     font-weight: 700!important;
     font-size: 18px!important;
@@ -799,33 +802,43 @@ img.attachment-woocommerce_thumbnail {
     margin-left: 0;
 }
 
-#productos-dinamicos.woocommerce .products li.product,
-#productos-dinamicos.woocommerce .products .product .wrap{
-    background-color: #fff;
-    height: 100%;
+/* En la home el .wrap no es una tarjeta: es un contenedor interno.
+   Debe dejar el marco, el radio y la sombra en el .product exterior. */
+#productos-dinamicos.woocommerce .products .product {
+    background-color: var(--chow_blanco);
     display: flex;
     flex-direction: column;
-    flex-wrap: wrap;
-    min-height: 368px;
-    box-shadow:0 3px 4px lightslategrey;
-    padding-bottom:10px;
-    margin:10px;
+    min-height: 0;
+    margin: 0;
     overflow: hidden;
-    border-radius: 5px;
-
+    border-radius: var(--chow-card-radius, 4px);
+    box-shadow: var(--chow-card-shadow, 0 1px 2px rgba(0,0,0,0.05));
+}
+#productos-dinamicos.woocommerce .products .product .wrap {
+    background-color: transparent;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-height: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    border-radius: 0;
 }
 
 .products.d-flex.flex-wrap .product {
     margin-bottom: 20px!important;
 }
 
-#productos-dinamicos.woocommerce  a.woocommerce-LoopProduct-link {
+#productos-dinamicos.woocommerce a.woocommerce-LoopProduct-link {
     display: flex;
     text-decoration: none;
     flex-direction: column;
-    flex-wrap: wrap;
-    gap: 5px;
-    padding-bottom: 20px;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-bottom: 0;
 }
 
 .woocommerce .products .chow-card-hover-visual .chow-card-hover-content{
@@ -866,10 +879,10 @@ img.attachment-woocommerce_thumbnail {
     color: var(--chow_ppal, #D60B52);
 }
 
-ul.products li.product.chow-product-card-01:hover, .woocommerce-page ul.products li.product.chow-product-card-01:hover,
-#productos-dinamicos.woocommerce .products li.product.chow-product-card-01:hover, 
-#productos-dinamicos.woocommerce .products .product.chow-product-card-01:hover .wrap {
-    box-shadow: 0 8px 6px lightslategrey;
+ul.products li.product.chow-product-card-01:hover,
+.woocommerce-page ul.products li.product.chow-product-card-01:hover,
+#productos-dinamicos.woocommerce .products .product.chow-product-card-01:hover {
+    box-shadow: var(--chow-card-shadow-hover, 0 6px 18px rgba(0,0,0,0.12));
 }
 
 /**
@@ -972,7 +985,7 @@ ul.products li.product.chow-product-card-01:hover, .woocommerce-page ul.products
 
 .chow-card-hover-content .button {
     background-color: var(--chow_ppal, #D60B52);
-    color: white;
+    color: var(--chow-on-brand, #fff);
     border: none;
     padding: 12px 24px;
     border-radius: 3px;
@@ -987,7 +1000,7 @@ ul.products li.product.chow-product-card-01:hover, .woocommerce-page ul.products
 .chow-card-hover-content .button:hover,
 .chow-card-hover-content .button:focus {
     background-color: var(--chow_secundario, #1d71b8);
-    color: white;
+    color: var(--chow-on-secondary, #fff);
     text-decoration: none;
     transform: translateY(-2px);
 }

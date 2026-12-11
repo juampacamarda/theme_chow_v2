@@ -1,6 +1,7 @@
 <?php
 // Include modular files
 require_once get_template_directory() . '/inc/acf-config.php';
+require_once get_template_directory() . '/inc/term-fields.php';
 require_once get_template_directory() . '/demos/importer.php';
 require_once get_template_directory() . '/demos/loader.php';
 
@@ -16,12 +17,51 @@ add_filter( 'login_headerurl', 'custom_url_login' );
 
 //colores desde ACF
 
+if ( ! function_exists( 'chow_relative_luminance' ) ) {
+    function chow_relative_luminance( $hex ) {
+        $hex = ltrim( (string) $hex, '#' );
+        if ( 3 === strlen( $hex ) ) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        if ( ! preg_match( '/^[0-9a-f]{6}$/i', $hex ) ) {
+            return null;
+        }
+        $channels = array(
+            hexdec( substr( $hex, 0, 2 ) ) / 255,
+            hexdec( substr( $hex, 2, 2 ) ) / 255,
+            hexdec( substr( $hex, 4, 2 ) ) / 255,
+        );
+        foreach ( $channels as $index => $channel ) {
+            $channels[ $index ] = $channel <= 0.03928 ? $channel / 12.92 : pow( ( $channel + 0.055 ) / 1.055, 2.4 );
+        }
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    }
+}
+
+if ( ! function_exists( 'chow_get_contrast_color' ) ) {
+    function chow_get_contrast_color( $hex, $dark = '#1c1c1c' ) {
+        $luminance = chow_relative_luminance( $hex );
+        if ( null === $luminance ) {
+            return '#ffffff';
+        }
+        $dark_luminance = chow_relative_luminance( $dark );
+        if ( null === $dark_luminance ) {
+            $dark_luminance = 0.011;
+        }
+        $white_contrast = 1.05 / ( $luminance + 0.05 );
+        $dark_contrast  = ( $luminance + 0.05 ) / ( $dark_luminance + 0.05 );
+        return $white_contrast >= $dark_contrast ? '#ffffff' : $dark;
+    }
+}
+
 function chow_theme_customize_css() {
     // Obtener colores desde ACF con fallbacks a los valores por defecto
     $color_ppal = get_field('color_principal', 'option') ?: '#D60B52';
     $color_secundario = get_field('color_secundario', 'option') ?: '#1d71b8';
     $color_txt = get_field('color_texto', 'option') ?: '#5f5f5f';
     $color_blanco = get_field('color_fondo', 'option') ?: '#ffffff';
+    $on_ppal = chow_get_contrast_color( $color_ppal );
+    $on_secundario = chow_get_contrast_color( $color_secundario );
     ?>
     <style type="text/css">
         :root {
@@ -29,6 +69,8 @@ function chow_theme_customize_css() {
             --chow_secundario: <?php echo esc_attr($color_secundario); ?>;
             --chow_txt: <?php echo esc_attr($color_txt); ?>;
             --chow_blanco: <?php echo esc_attr($color_blanco); ?>;
+            --chow-on-brand: <?php echo esc_attr($on_ppal); ?>;
+            --chow-on-secondary: <?php echo esc_attr($on_secundario); ?>;
         }
     </style>
     <?php
@@ -44,6 +86,7 @@ if (!function_exists('theme_scripts')) {
         // Estilos
         wp_enqueue_style('theme-style', get_template_directory_uri() . '/assets/css/chow-base-style.css');
         wp_enqueue_style('theme-wc', get_template_directory_uri() . '/assets/css/chow-wc.css');
+        wp_enqueue_style('chow-components', get_template_directory_uri() . '/assets/css/chow-components.css', array(), '1.0');
         wp_enqueue_style('bootstrap', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css');
         wp_enqueue_style('owl', get_template_directory_uri() . '/assets/owlcarousel/owl.carousel.min.css');
         wp_enqueue_style('owltheme', get_template_directory_uri() . '/assets/owlcarousel/owl.carousel.min.css');
@@ -409,14 +452,33 @@ remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_l
 remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart' );
 
 /**
- * Agregar clase de estilo de tarjeta a las clases del producto
+ * Agregar clase de estilo de tarjeta a las clases del producto.
+ *
+ * Solo aplica a productos dentro de un loop (shop, archivos, categoría/tag,
+ * related, up-sells, cross-sells y shortcodes). El contenedor principal de la
+ * ficha individual también usa `wc_product_class()`, pero no es un loop: si se
+ * le agrega la clase de card, el CSS de las tarjetas
+ * (`display:flex; flex-direction:column; text-align:center; ...`) apila la
+ * galería y el resumen. Los loops setean `wc_get_loop_prop( 'name' )`; el
+ * contenedor principal del single lo deja vacío.
  */
 add_filter( 'woocommerce_post_class', function( $classes, $product ) {
-    if ( is_a( $product, 'WC_Product' ) ) {
-        $card_style = chow_get_card_style();
-        $card_class = chow_get_card_class( $card_style );
+    if ( ! is_a( $product, 'WC_Product' ) ) {
+        return $classes;
+    }
+
+    // Excluir únicamente el contenedor principal de la ficha individual.
+    // En related/up-sells/cross-sells el loop prop `name` no está vacío.
+    if ( is_product() && empty( wc_get_loop_prop( 'name' ) ) ) {
+        return $classes;
+    }
+
+    $card_class = chow_get_card_class( chow_get_card_style() );
+
+    if ( ! in_array( $card_class, $classes, true ) ) {
         $classes[] = $card_class;
     }
+
     return $classes;
 }, 10, 2 );
 

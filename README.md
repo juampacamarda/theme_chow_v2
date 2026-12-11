@@ -14,6 +14,7 @@ Toda la documentación completa del tema se encuentra en la carpeta `/docs/`. In
 - **[Tarjetas de Producto (WooCommerce)](docs/03-woocommerce-cards.md)**: Sistema modular de 3 estilos (Classic, Hover Visual, Flip) con configuración global y por bloque en la homepage.
 - **[Configuración SCF/ACF](docs/04-acf-config.md)**: Gestión de grupos de campos, variables CSS (`--chow_ppal`, `--chow_secundario`), auto-sync de JSON y personalización de opciones.
 - **[Protocolos de Extensión](docs/05-protocolos.md)**: Pasos para crear nuevas demos, tarjetas de producto, páginas flexibles o extender el theme.
+- **[OpenDesign Frontend](docs/07-opendesign-frontend.md)**: Contrato técnico para que OpenDesign cree plantillas y mejore el CSS base y de plantillas sin tocar lógica.
 
 ---
 

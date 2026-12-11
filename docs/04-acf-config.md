@@ -14,6 +14,29 @@ acf-json/
 └── group_avanzado.json      # Opciones avanzadas
 ```
 
+## 🏷️ Grupos SCF de término (BACK-015)
+
+Los términos de WooCommerce son la fuente de verdad de identidad, jerarquía,
+archivo y filtrado. SCF solo agrega metadata de presentación:
+
+| Grupo (local) | Taxonomía | Campos | Field keys |
+|---|---|---|---|
+| `group_chow_product_cat_presentacion` | `product_cat` | `descripcion_corta`, `color`, `destacado`, `orden` | `field_product_cat_*` |
+| `group_chow_product_brand_presentacion` | `product_brand` | mismos campos | `field_product_brand_*` |
+
+- `product_tag` **no** tiene grupo SCF en v1 (solo asignación y archivo).
+- La imagen de categoría y el logo de editorial usan el `thumbnail_id` nativo de
+  WooCommerce. No hay campos SCF de imagen/logo.
+- Los campos se registran como **grupos locales** con
+  `acf_add_local_field_group()` en `inc/term-fields.php`. Son código versionado
+  con el theme y **no** se guardan en `acf-json/`.
+- Si se prefiere administrarlos como grupos de base de datos, crearlos en el
+  admin de SCF, exportarlos a `acf-json/` y eliminar el registro local para no
+  duplicar grupos.
+- Lectura: helpers `chow_get_term_field()`, `chow_get_term_image()`,
+  `chow_get_featured_terms()` y `chow_get_ordered_terms()` en
+  `inc/term-fields.php`.
+
 ## 🔄 Auto-Sync de JSON
 - Los archivos JSON en `acf-json/` se sincronizan automáticamente con el panel de SCF
 - Cualquier cambio en los JSON se refleja en tiempo real en el admin

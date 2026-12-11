@@ -1,5 +1,11 @@
 # 🔄 Flujo de Trabajo: OpenDesign ↔ OpenCode
 
+> **Nota de arquitectura (2026-11):** OpenDesign es una aplicación externa
+> (`open-design.ai`), no un agente de opencode. En este theme, la implementación
+> del frontend la hace el agente interno `chow-frontend`; la lógica y los datos,
+> `chow-backend`; y el router `chow-lead` deriva cada pedido. OpenDesign aporta el
+> prototipo/export. Ver `docs/08-agentes-front-back.md`.
+
 ## Propósito
 
 Este documento define el **protocolo exacto** para diseñar y rediseñar demos del Chow Theme usando dos herramientas especializadas:

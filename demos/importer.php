@@ -391,17 +391,28 @@ function chow_do_import_internal( $demo_id, $action_type = 'import' ) {
         chow_importer_log( "⊘ Paso 2 omitido: Contact Form 7 no instalado" );
     }
     
-    // Step 3: Create product categories (OPTIONAL - skip if plugin missing)
+    // Step 3: Create product categories, editorial brands and tags
+    // (OPTIONAL - skip if WooCommerce is missing)
     $category_ids = array();
+    $brand_ids    = array();
+    $tag_ids      = array();
     if ( ! isset( $missing_plugins['woocommerce'] ) ) {
         chow_importer_log( "PASO 3: Creando categorías de productos" );
-        $category_ids = chow_create_categories( $demo );
+        $category_ids = chow_create_categories( $demo, $attachment_ids );
         if ( is_wp_error( $category_ids ) ) {
             $error = $category_ids->get_error_message();
             chow_importer_log( "Error creando categorías: $error", 'ERROR' );
             return $category_ids;
         }
         chow_importer_log( "✓ Categorías creadas: " . count( $category_ids ) );
+
+        chow_importer_log( "PASO 3.1: Creando editoriales (product_brand)" );
+        $brand_ids = chow_create_brands( $demo, $attachment_ids );
+        chow_importer_log( "✓ Editoriales creadas/reutilizadas: " . count( $brand_ids ) );
+
+        chow_importer_log( "PASO 3.2: Creando tags (product_tag)" );
+        $tag_ids = chow_create_tags( $demo );
+        chow_importer_log( "✓ Tags creados/reutilizados: " . count( $tag_ids ) );
     } else {
         chow_importer_log( "⊘ Paso 3 omitido: WooCommerce no instalado" );
     }
@@ -419,7 +430,7 @@ function chow_do_import_internal( $demo_id, $action_type = 'import' ) {
 
         chow_importer_log( "✓ Productos eliminados antes de importar: $deleted_products" );
 
-        $products = chow_create_products( $demo, $attachment_ids, $category_ids );
+        $products = chow_create_products( $demo, $attachment_ids, $category_ids, $brand_ids, $tag_ids );
         if ( is_wp_error( $products ) ) {
             $error = $products->get_error_message();
             chow_importer_log( "Error creando productos: $error", 'ERROR' );
@@ -573,17 +584,11 @@ function chow_clear_demo_content( $demo_id ) {
         wp_delete_post( $page->ID, true );
     }
     
-    // Delete categories created by this demo
-    $categories = get_terms( array(
-        'taxonomy' => 'product_cat',
-        'meta_key' => '_demo_id',
-        'meta_value' => $demo_id,
-        'hide_empty' => false,
-    ) );
-    
-    foreach ( $categories as $category ) {
-        wp_delete_term( $category->term_id, 'product_cat' );
-    }
+    // Delete demo terms after products/pages were removed. Only terms owned by
+    // this demo, unused (count 0), childless and not the default category are
+    // removed. User terms, other demos and attribute definitions are preserved.
+    $deleted_terms = chow_delete_demo_terms( $demo_id );
+    chow_importer_log( "✓ Términos de demo eliminados: $deleted_terms" );
     
     // Delete CF7 forms created by this demo
     $demo_forms = get_posts( array(
@@ -621,6 +626,8 @@ function chow_clear_demo_content( $demo_id ) {
             'slider_1', 'slider_2', 'slider_3', 'slider_4', 'slider_5',
             'bloques_productos', 'newsletter', 'formulario_producto',
             'redes_seccion', 'carrusel_productos_destacados',
+            'titulo_carrusel_destacados', 'descripcion_carrusel_destacados',
+            'layout_carrusel_destacados',
             'card_style_default',
         );
         
@@ -628,6 +635,11 @@ function chow_clear_demo_content( $demo_id ) {
             delete_field( $field_name, 'option' );
         }
     }
+
+    // Remove only this demo's custom CSS block, keeping other demos and user CSS.
+    // chow_apply_custom_css() re-adds it after an overwrite when the demo declares CSS.
+    chow_remove_demo_custom_css( $demo_id );
+    chow_importer_log( "✓ CSS de la demo eliminado del custom_css (si existía)" );
 }
 
 /**
@@ -850,42 +862,530 @@ function chow_create_forms( $demo, $attachment_ids ) {
 }
 
 /**
- * Create product categories
+ * Write the presentation metadata of a demo term.
+ *
+ * BACK-015 reads these values with `get_term_meta()` using the SCF field name
+ * as the meta key. Writing term meta directly (instead of `update_field()`)
+ * keeps the importer independent from SCF and works even if SCF is disabled.
+ *
+ * Supported keys: `descripcion_corta`, `color`, `destacado`, `orden` and the
+ * optional native image aliases `thumbnail` / `imagen` / `logo`.
+ *
+ * @param int   $term_id        Term ID.
+ * @param array $meta           Presentation metadata.
+ * @param array $attachment_ids Map of image keys to attachment IDs.
+ * @param bool  $overwrite      True for demo-owned terms. False reuses user
+ *                              terms and only fills empty values.
+ * @return void
  */
-function chow_create_categories( $demo ) {
-    $demo_id = isset( $demo['id'] ) ? $demo['id'] : '';
-    $category_ids = array();
-    
-    foreach ( $demo['categories'] as $category_data ) {
-        // Check if category already exists
-        $existing_cat = get_term_by( 'slug', $category_data['slug'], 'product_cat' );
-        
-        if ( $existing_cat ) {
-            $category_ids[ $category_data['name'] ] = $existing_cat->term_id;
+function chow_apply_term_presentation( $term_id, array $meta, $attachment_ids = array(), $overwrite = true ) {
+    $term_id = absint( $term_id );
+
+    if ( ! $term_id || empty( $meta ) ) {
+        return;
+    }
+
+    $fields = array();
+
+    if ( array_key_exists( 'descripcion_corta', $meta ) ) {
+        $fields['descripcion_corta'] = sanitize_textarea_field( (string) $meta['descripcion_corta'] );
+    }
+
+    if ( array_key_exists( 'color', $meta ) ) {
+        $color = sanitize_hex_color( (string) $meta['color'] );
+        if ( $color ) {
+            $fields['color'] = $color;
+        }
+    }
+
+    if ( array_key_exists( 'destacado', $meta ) ) {
+        $fields['destacado'] = ! empty( $meta['destacado'] ) ? 1 : 0;
+    }
+
+    if ( array_key_exists( 'orden', $meta ) ) {
+        $fields['orden'] = absint( $meta['orden'] );
+    }
+
+    foreach ( $fields as $key => $value ) {
+        // Do not create empty presentation strings. `destacado` and `orden`
+        // may legitimately be 0, so they are always written when declared.
+        if ( '' === $value && 'destacado' !== $key && 'orden' !== $key ) {
             continue;
         }
-        
-        // Create new category
-        $cat_result = wp_insert_term(
-            $category_data['name'],
-            'product_cat',
-            array(
-                'slug'        => $category_data['slug'],
-                'description' => $category_data['description'],
-            )
+
+        $current = get_term_meta( $term_id, $key, true );
+        if ( $overwrite || '' === $current || null === $current ) {
+            update_term_meta( $term_id, $key, $value );
+        }
+    }
+
+    // Native WooCommerce image (thumbnail_id). No SCF image field is created.
+    $thumbnail = '';
+    if ( ! empty( $meta['thumbnail'] ) ) {
+        $thumbnail = (string) $meta['thumbnail'];
+    } elseif ( ! empty( $meta['imagen'] ) ) {
+        $thumbnail = (string) $meta['imagen'];
+    } elseif ( ! empty( $meta['logo'] ) ) {
+        $thumbnail = (string) $meta['logo'];
+    }
+
+    if ( '' !== $thumbnail ) {
+        $key = str_replace(
+            array( '.webp', '.png', '.jpg', '.jpeg', '.gif' ),
+            '',
+            sanitize_file_name( wp_basename( $thumbnail ) )
         );
-        
-        if ( ! is_wp_error( $cat_result ) ) {
-            $term_id = $cat_result['term_id'];
-            
-            // Mark as demo content
-            update_term_meta( $term_id, '_demo_id', $demo_id );
-            
+
+        if ( isset( $attachment_ids[ $key ] ) ) {
+            $attachment_id     = absint( $attachment_ids[ $key ] );
+            $current_thumbnail = absint( get_term_meta( $term_id, 'thumbnail_id', true ) );
+
+            if ( $attachment_id && ( $overwrite || ! $current_thumbnail ) ) {
+                update_term_meta( $term_id, 'thumbnail_id', $attachment_id );
+            }
+        }
+    }
+}
+
+/**
+ * Update an existing term following the safe demo rules.
+ *
+ * Used both when the term is found by slug and when `wp_insert_term()` reports
+ * an existing term (name collision or concurrent insert). Names and slugs are
+ * never changed.
+ *
+ * @param WP_Term $existing       Existing term.
+ * @param array   $data           Term contract.
+ * @param array   $attachment_ids Map of image keys to attachment IDs.
+ * @param string  $demo_id        Demo ID.
+ * @return int Term ID.
+ */
+function chow_update_existing_term( $existing, array $data, $attachment_ids = array(), $demo_id = '' ) {
+    $term_id      = (int) $existing->term_id;
+    $taxonomy     = $existing->taxonomy;
+    $is_demo_term = (
+        '' !== $demo_id
+        && (string) get_term_meta( $term_id, '_demo_id', true ) === (string) $demo_id
+    );
+
+    $description = isset( $data['description'] ) ? wp_kses_post( (string) $data['description'] ) : '';
+
+    if ( '' !== $description && ( $is_demo_term || '' === trim( (string) $existing->description ) ) ) {
+        if ( $description !== (string) $existing->description ) {
+            $updated = wp_update_term( $term_id, $taxonomy, array( 'description' => $description ) );
+
+            if ( is_wp_error( $updated ) ) {
+                chow_importer_log(
+                    "    ⚠ No se pudo actualizar la descripción de '{$existing->name}': " . $updated->get_error_message(),
+                    'WARNING'
+                );
+            }
+        }
+    }
+
+    $meta = isset( $data['meta'] ) && is_array( $data['meta'] ) ? $data['meta'] : array();
+    chow_apply_term_presentation( $term_id, $meta, $attachment_ids, $is_demo_term );
+
+    return $term_id;
+}
+
+/**
+ * Create or reuse a demo term, updating only safe identity fields.
+ *
+ * - Terms are found by slug. Existing names/slugs are never renamed.
+ * - `description` is written only when the term belongs to this demo or the
+ *   current description is empty. User descriptions are preserved.
+ * - Presentation metadata is overwritten only for demo-owned terms. Reused
+ *   user terms only receive values for missing keys.
+ * - Terms created by this demo are marked with `_demo_id` so the cleanup can
+ *   delete them safely later. Reused user terms are never marked.
+ *
+ * @param string $taxonomy       Taxonomy name.
+ * @param array  $data           Term contract (`name`, `slug`, `description`,
+ *                               optional `parent`, optional `meta`).
+ * @param array  $attachment_ids Map of image keys to attachment IDs.
+ * @param string $demo_id        Demo ID.
+ * @return int Term ID, or 0 on failure.
+ */
+function chow_ensure_demo_term( $taxonomy, array $data, $attachment_ids = array(), $demo_id = '' ) {
+    if ( ! taxonomy_exists( $taxonomy ) ) {
+        chow_importer_log( "⚠ Taxonomía '$taxonomy' no disponible; se omite el término", 'WARNING' );
+        return 0;
+    }
+
+    $name = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : '';
+    $slug = isset( $data['slug'] ) ? sanitize_title( $data['slug'] ) : sanitize_title( $name );
+
+    if ( '' === $name || '' === $slug ) {
+        chow_importer_log( "⚠ Término sin nombre/slug en '$taxonomy'; se omite", 'WARNING' );
+        return 0;
+    }
+
+    $meta = isset( $data['meta'] ) && is_array( $data['meta'] ) ? $data['meta'] : array();
+    $existing = get_term_by( 'slug', $slug, $taxonomy );
+
+    if ( $existing instanceof WP_Term ) {
+        return chow_update_existing_term( $existing, $data, $attachment_ids, $demo_id );
+    }
+
+    $args = array( 'slug' => $slug );
+
+    if ( ! empty( $data['description'] ) ) {
+        $args['description'] = wp_kses_post( (string) $data['description'] );
+    }
+
+    if ( ! empty( $data['parent'] ) && is_string( $data['parent'] ) ) {
+        $parent = get_term_by( 'slug', sanitize_title( $data['parent'] ), $taxonomy );
+
+        if ( $parent instanceof WP_Term ) {
+            $args['parent'] = (int) $parent->term_id;
+        } else {
+            chow_importer_log(
+                "    ⚠ Término padre '{$data['parent']}' no encontrado; '$name' se crea sin padre",
+                'WARNING'
+            );
+        }
+    }
+
+    $created = wp_insert_term( $name, $taxonomy, $args );
+
+    if ( is_wp_error( $created ) ) {
+        // A concurrent/previous insert may have created the term between the
+        // lookup and this call. Reuse it instead of failing the demo import.
+        $error_data  = $created->get_error_data();
+        $existing_id = is_scalar( $error_data ) ? absint( $error_data ) : 0;
+
+        if ( 'term_exists' === $created->get_error_code() && $existing_id ) {
+            $existing_term = get_term( $existing_id, $taxonomy );
+
+            if ( $existing_term instanceof WP_Term ) {
+                chow_importer_log( "    - Término existente reutilizado: '$name' ($taxonomy)" );
+                return chow_update_existing_term( $existing_term, $data, $attachment_ids, $demo_id );
+            }
+
+            $is_demo_term = (
+                '' !== $demo_id
+                && (string) get_term_meta( $existing_id, '_demo_id', true ) === (string) $demo_id
+            );
+
+            chow_apply_term_presentation( $existing_id, $meta, $attachment_ids, $is_demo_term );
+            chow_importer_log( "    - Término existente reutilizado: '$name' ($taxonomy)" );
+
+            return $existing_id;
+        }
+
+        chow_importer_log(
+            "    ✗ Error creando término '$name' en '$taxonomy': " . $created->get_error_message(),
+            'ERROR'
+        );
+        return 0;
+    }
+
+    $term_id = (int) $created['term_id'];
+
+    if ( '' !== $demo_id ) {
+        update_term_meta( $term_id, '_demo_id', $demo_id );
+    }
+
+    chow_apply_term_presentation( $term_id, $meta, $attachment_ids, true );
+
+    return $term_id;
+}
+
+/**
+ * Create product categories.
+ *
+ * Returns a map keyed by the demo category name (used by products).
+ *
+ * @param array $demo           Demo configuration.
+ * @param array $attachment_ids Map of image keys to attachment IDs.
+ * @return array
+ */
+function chow_create_categories( $demo, $attachment_ids = array() ) {
+    $demo_id      = isset( $demo['id'] ) ? $demo['id'] : '';
+    $category_ids = array();
+
+    if ( empty( $demo['categories'] ) || ! is_array( $demo['categories'] ) ) {
+        return $category_ids;
+    }
+
+    foreach ( $demo['categories'] as $category_data ) {
+        $term_id = chow_ensure_demo_term( 'product_cat', $category_data, $attachment_ids, $demo_id );
+
+        if ( $term_id && isset( $category_data['name'] ) ) {
             $category_ids[ $category_data['name'] ] = $term_id;
         }
     }
-    
+
     return $category_ids;
+}
+
+/**
+ * Create/reuse the editorial terms in the native `product_brand` taxonomy.
+ *
+ * Returns a map keyed by the demo brand name (used by products). If the
+ * taxonomy is unavailable, a warning is logged and an empty map is returned.
+ *
+ * @param array $demo           Demo configuration.
+ * @param array $attachment_ids Map of image keys to attachment IDs.
+ * @return array
+ */
+function chow_create_brands( $demo, $attachment_ids = array() ) {
+    $demo_id   = isset( $demo['id'] ) ? $demo['id'] : '';
+    $brand_ids = array();
+
+    if ( empty( $demo['brands'] ) || ! is_array( $demo['brands'] ) ) {
+        return $brand_ids;
+    }
+
+    if ( ! taxonomy_exists( 'product_brand' ) ) {
+        chow_importer_log( '⊘ Taxonomía product_brand no disponible; se omiten las editoriales', 'WARNING' );
+        return $brand_ids;
+    }
+
+    foreach ( $demo['brands'] as $brand_data ) {
+        $term_id = chow_ensure_demo_term( 'product_brand', $brand_data, $attachment_ids, $demo_id );
+
+        if ( $term_id && isset( $brand_data['name'] ) ) {
+            $brand_ids[ $brand_data['name'] ] = $term_id;
+        }
+    }
+
+    return $brand_ids;
+}
+
+/**
+ * Create/reuse the demo tags in the native `product_tag` taxonomy.
+ *
+ * `product_tag` has no SCF group in v1: identity and assignment only.
+ *
+ * @param array $demo Demo configuration.
+ * @return array Map keyed by tag name.
+ */
+function chow_create_tags( $demo ) {
+    $demo_id = isset( $demo['id'] ) ? $demo['id'] : '';
+    $tag_ids = array();
+
+    if ( empty( $demo['tags'] ) || ! is_array( $demo['tags'] ) ) {
+        return $tag_ids;
+    }
+
+    if ( ! taxonomy_exists( 'product_tag' ) ) {
+        chow_importer_log( '⊘ Taxonomía product_tag no disponible; se omiten los tags', 'WARNING' );
+        return $tag_ids;
+    }
+
+    foreach ( $demo['tags'] as $tag_data ) {
+        $term_id = chow_ensure_demo_term( 'product_tag', $tag_data, array(), $demo_id );
+
+        if ( $term_id && isset( $tag_data['name'] ) ) {
+            $tag_ids[ $tag_data['name'] ] = $term_id;
+        }
+    }
+
+    return $tag_ids;
+}
+
+/**
+ * Assign category, editorial brand and tags to a product.
+ *
+ * Categories keep the existing `wp_set_post_terms()` behavior. Brands use the
+ * native `WC_Product::set_brand_ids()` (guarded by `method_exists`) and fall
+ * back to `wp_set_object_terms()`. Tags use `wp_set_object_terms()`.
+ *
+ * @param int        $product_id    Product ID.
+ * @param array      $product_data  Demo product data.
+ * @param array      $category_ids  Map of category name to term ID.
+ * @param array      $brand_ids     Map of brand name to term ID.
+ * @param array      $tag_ids       Map of tag name to term ID.
+ * @param WC_Product $product       Optional product object for brand saving.
+ * @return void
+ */
+function chow_assign_product_taxonomies( $product_id, $product_data, $category_ids, $brand_ids = array(), $tag_ids = array(), $product = null ) {
+    $product_id = absint( $product_id );
+
+    if ( ! $product_id ) {
+        return;
+    }
+
+    $category_ids = is_array( $category_ids ) ? $category_ids : array();
+    $brand_ids    = is_array( $brand_ids ) ? $brand_ids : array();
+    $tag_ids      = is_array( $tag_ids ) ? $tag_ids : array();
+
+    // Category (keep the existing behavior).
+    $category_name = isset( $product_data['category'] ) ? $product_data['category'] : '';
+
+    if ( '' !== $category_name && isset( $category_ids[ $category_name ] ) ) {
+        $terms_result = wp_set_post_terms( $product_id, array( (int) $category_ids[ $category_name ] ), 'product_cat' );
+
+        if ( is_wp_error( $terms_result ) ) {
+            chow_importer_log( '    ⚠ Error asignando categoría: ' . $terms_result->get_error_message(), 'WARNING' );
+        }
+    }
+
+    // Editorial brand.
+    $brand_name = isset( $product_data['brand'] ) ? $product_data['brand'] : '';
+
+    if ( '' !== $brand_name && taxonomy_exists( 'product_brand' ) ) {
+        $brand_term_id = isset( $brand_ids[ $brand_name ] ) ? (int) $brand_ids[ $brand_name ] : 0;
+
+        if ( $brand_term_id ) {
+            $assigned = false;
+
+            if ( $product && method_exists( $product, 'set_brand_ids' ) ) {
+                $product->set_brand_ids( array( $brand_term_id ) );
+                $product->save();
+                $assigned = true;
+            }
+
+            if ( ! $assigned ) {
+                $result = wp_set_object_terms( $product_id, array( $brand_term_id ), 'product_brand' );
+
+                if ( is_wp_error( $result ) ) {
+                    chow_importer_log( '    ⚠ Error asignando editorial: ' . $result->get_error_message(), 'WARNING' );
+                }
+            }
+        }
+    }
+
+    // Tags.
+    $tag_names        = isset( $product_data['tags'] ) && is_array( $product_data['tags'] ) ? $product_data['tags'] : array();
+    $assigned_tag_ids = array();
+
+    foreach ( $tag_names as $tag_name ) {
+        if ( isset( $tag_ids[ $tag_name ] ) ) {
+            $assigned_tag_ids[] = (int) $tag_ids[ $tag_name ];
+        }
+    }
+
+    if ( ! empty( $assigned_tag_ids ) && taxonomy_exists( 'product_tag' ) ) {
+        $result = wp_set_object_terms( $product_id, $assigned_tag_ids, 'product_tag' );
+
+        if ( is_wp_error( $result ) ) {
+            chow_importer_log( '    ⚠ Error asignando tags: ' . $result->get_error_message(), 'WARNING' );
+        }
+    }
+}
+
+/**
+ * Delete demo terms that are safe to remove.
+ *
+ * Runs after the demo products have been deleted. A term is deleted only when:
+ * - it is marked with `_demo_id` for this demo;
+ * - it has no remaining objects (`count === 0` after a recount);
+ * - it has no children;
+ * - it is not the WooCommerce default product category.
+ *
+ * Attribute definitions are never deleted; user terms and terms of other
+ * demos are never touched.
+ *
+ * @param string $demo_id Demo ID.
+ * @return int Number of deleted terms.
+ */
+function chow_delete_demo_terms( $demo_id ) {
+    if ( '' === $demo_id ) {
+        return 0;
+    }
+
+    $taxonomies      = array( 'product_cat', 'product_brand', 'product_tag' );
+    $default_term_id = absint( get_option( 'default_product_cat', 0 ) );
+    $deleted         = 0;
+
+    foreach ( $taxonomies as $taxonomy ) {
+        if ( ! taxonomy_exists( $taxonomy ) ) {
+            continue;
+        }
+
+        $terms = get_terms(
+            array(
+                'taxonomy'   => $taxonomy,
+                'hide_empty' => false,
+                'meta_query' => array(
+                    array(
+                        'key'     => '_demo_id',
+                        'value'   => $demo_id,
+                        'compare' => '=',
+                    ),
+                ),
+            )
+        );
+
+        if ( is_wp_error( $terms ) || empty( $terms ) ) {
+            continue;
+        }
+
+        foreach ( $terms as $term ) {
+            // Never delete the WooCommerce default product category.
+            if (
+                'product_cat' === $taxonomy
+                && (
+                    (int) $term->term_id === $default_term_id
+                    || (int) $term->term_taxonomy_id === $default_term_id
+                )
+            ) {
+                chow_importer_log( "  ⊘ Término por defecto conservado: {$term->slug} ($taxonomy)" );
+                continue;
+            }
+
+            // Never delete a term that still has children.
+            $children = get_terms(
+                array(
+                    'taxonomy'   => $taxonomy,
+                    'parent'     => (int) $term->term_id,
+                    'hide_empty' => false,
+                    'fields'     => 'ids',
+                    'number'     => 1,
+                )
+            );
+
+            if ( ! is_wp_error( $children ) && ! empty( $children ) ) {
+                chow_importer_log( "  ⊘ Término con hijos conservado: {$term->slug} ($taxonomy)" );
+                continue;
+            }
+
+            // Recalculate the count after the demo products were deleted.
+            wp_update_term_count_now( array( (int) $term->term_taxonomy_id ), $taxonomy );
+            clean_term_cache( array( (int) $term->term_id ), $taxonomy );
+            $fresh = get_term( (int) $term->term_id, $taxonomy );
+
+            if ( ! $fresh instanceof WP_Term || is_wp_error( $fresh ) ) {
+                continue;
+            }
+
+            if ( (int) $fresh->count > 0 ) {
+                chow_importer_log(
+                    "  ⊘ Término en uso conservado: {$fresh->slug} ($taxonomy, count={$fresh->count})"
+                );
+                continue;
+            }
+
+            // Extra guard: protect terms attached to non-published/draft
+            // objects, which WP's published-only count would report as 0.
+            $objects = get_objects_in_term( (int) $fresh->term_id, $taxonomy );
+
+            if ( ! is_wp_error( $objects ) && ! empty( $objects ) ) {
+                chow_importer_log( "  ⊘ Término con objetos asociados conservado: {$fresh->slug} ($taxonomy)" );
+                continue;
+            }
+
+            $result = wp_delete_term( (int) $fresh->term_id, $taxonomy );
+
+            if ( is_wp_error( $result ) ) {
+                chow_importer_log(
+                    "  ✗ Error borrando término {$fresh->slug}: " . $result->get_error_message(),
+                    'ERROR'
+                );
+                continue;
+            }
+
+            if ( $result ) {
+                $deleted++;
+                chow_importer_log( "  ✓ Término de demo eliminado: {$fresh->slug} ($taxonomy)" );
+            }
+        }
+    }
+
+    return $deleted;
 }
 
 /**
@@ -932,7 +1432,7 @@ function chow_delete_existing_products() {
  * Create WooCommerce products (OPTIONAL)
  * Skipped if WooCommerce is not installed
  */
-function chow_create_products( $demo, $attachment_ids, $category_ids ) {
+function chow_create_products( $demo, $attachment_ids, $category_ids, $brand_ids = array(), $tag_ids = array() ) {
     $demo_id = isset( $demo['id'] ) ? $demo['id'] : '';
     $product_count = 0;
     $success_count = 0;
@@ -958,7 +1458,16 @@ function chow_create_products( $demo, $attachment_ids, $category_ids ) {
         $existing_id = chow_product_exists_by_title( $product_name, $demo_id );
         
         if ( $existing_id ) {
-            chow_importer_log( "    - Producto ya existe (ID: $existing_id)" );
+            $existing_demo_id = (string) get_post_meta( $existing_id, '_demo_id', true );
+
+            if ( $existing_demo_id === (string) $demo_id ) {
+                $existing_product = function_exists( 'wc_get_product' ) ? wc_get_product( $existing_id ) : null;
+                chow_assign_product_taxonomies( $existing_id, $product_data, $category_ids, $brand_ids, $tag_ids, $existing_product );
+                chow_importer_log( "    - Producto existente de la demo: términos actualizados (ID: $existing_id)" );
+            } else {
+                chow_importer_log( "    ⚠ Producto existente ajeno a la demo; no se modifica (ID: $existing_id)", 'WARNING' );
+            }
+
             $success_count++;
             $products_created[] = $existing_id;
             continue;
@@ -1031,16 +1540,6 @@ function chow_create_products( $demo, $attachment_ids, $category_ids ) {
             $product->save();
             chow_importer_log( "    - Producto guardado en WooCommerce" );
             
-            // Set product category
-            if ( $category_id > 0 ) {
-                $terms_result = wp_set_post_terms( $product_id, array( $category_id ), 'product_cat' );
-                if ( is_wp_error( $terms_result ) ) {
-                    chow_importer_log( "    ⚠ Error asignando categoría: " . $terms_result->get_error_message(), 'WARNING' );
-                } else {
-                    chow_importer_log( "    - Categoría asignada" );
-                }
-            }
-            
             // Set product image
             if ( isset( $product_data['image'] ) ) {
                 $image_key = str_replace( array( '.png', '.jpg', '.jpeg', '.gif', '.webp' ), '', $product_data['image'] );
@@ -1051,6 +1550,9 @@ function chow_create_products( $demo, $attachment_ids, $category_ids ) {
                     chow_importer_log( "    ⚠ Imagen no encontrada: " . $product_data['image'], 'WARNING' );
                 }
             }
+
+            // Assign category, editorial brand and tags (idempotent).
+            chow_assign_product_taxonomies( $product_id, $product_data, $category_ids, $brand_ids, $tag_ids, $product );
             
             // Mark as demo content
             update_post_meta( $product_id, '_demo_id', $demo_id );
@@ -1448,6 +1950,21 @@ function chow_update_theme_options( $demo, $attachment_ids, $form_ids ) {
              
              update_field( 'carrusel_productos_destacados', $carrusel_data, 'option' );
          }
+         
+         // Update titulo_carrusel_destacados (text field)
+         if ( isset( $home_config['titulo_carrusel_destacados'] ) && function_exists( 'update_field' ) ) {
+             update_field( 'titulo_carrusel_destacados', $home_config['titulo_carrusel_destacados'], 'option' );
+         }
+         
+         // Update descripcion_carrusel_destacados (textarea field)
+         if ( isset( $home_config['descripcion_carrusel_destacados'] ) && function_exists( 'update_field' ) ) {
+             update_field( 'descripcion_carrusel_destacados', $home_config['descripcion_carrusel_destacados'], 'option' );
+         }
+         
+         // Update layout_carrusel_destacados (select field: carrusel/grid)
+         if ( isset( $home_config['layout_carrusel_destacados'] ) && function_exists( 'update_field' ) ) {
+             update_field( 'layout_carrusel_destacados', $home_config['layout_carrusel_destacados'], 'option' );
+         }
     }
     
     // Store demo info
@@ -1666,22 +2183,119 @@ function chow_update_menu( $demo ) {
 }
 
 /**
- * Apply custom CSS
+ * Remove the CSS blocks of a demo from a custom CSS string.
+ *
+ * Current format written by the importer:
+ *
+ *     /* {demo_id} Demo CSS *\/
+ *     ...demo css...
+ *     /* /{demo_id} Demo CSS *\/
+ *
+ * Legacy blocks (written before the closing marker existed) only have the
+ * opening marker. A legacy block is removed from its opening marker up to the
+ * next demo marker (any demo) or the end of the string.
+ *
+ * Blocks of other demos and user CSS outside the demo markers are preserved.
+ *
+ * @param string $css     Custom CSS.
+ * @param string $demo_id Demo id.
+ * @return string
+ */
+function chow_strip_demo_custom_css( $css, $demo_id ) {
+    if ( '' === $css || '' === $demo_id ) {
+        return $css;
+    }
+
+    $id = preg_quote( $demo_id, '/' );
+
+    // 1. Blocks with explicit closing marker (current format).
+    $clean = preg_replace(
+        '/\s*\/\*\s*' . $id . '\s+Demo CSS\s*\*\/.*?\/\*\s*\/\s*' . $id . '\s+Demo CSS\s*\*\/\s*/s',
+        '',
+        $css
+    );
+
+    // If the regex fails, abort without touching the stored CSS.
+    if ( ! is_string( $clean ) ) {
+        return $css;
+    }
+
+    // 2. Legacy blocks without closing marker.
+    $clean = preg_replace(
+        '/\s*\/\*\s*' . $id . '\s+Demo CSS\s*\*\/.*?(?=\/\*\s*[a-zA-Z0-9_-]+\s+Demo CSS\s*\*\/|$)/s',
+        '',
+        $clean
+    );
+
+    return is_string( $clean ) ? $clean : $css;
+}
+
+/**
+ * Remove the custom CSS block of a demo, if any.
+ *
+ * Used by chow_clear_demo_content() so restoring/overwriting a demo does not
+ * leave its block behind. CSS of other demos and user CSS is preserved.
+ *
+ * @param string $demo_id Demo id.
+ * @return void
+ */
+function chow_remove_demo_custom_css( $demo_id ) {
+    if ( '' === $demo_id || ! function_exists( 'wp_get_custom_css_post' ) ) {
+        return;
+    }
+
+    $post = wp_get_custom_css_post();
+    if ( ! $post || is_wp_error( $post ) ) {
+        return;
+    }
+
+    $current_css = (string) $post->post_content;
+    $new_css     = chow_strip_demo_custom_css( $current_css, $demo_id );
+
+    if ( $new_css !== $current_css ) {
+        wp_update_custom_css_post( $new_css );
+    }
+}
+
+/**
+ * Apply custom CSS idempotently.
+ *
+ * Removes any previous block of the same demo (including duplicates left by
+ * older importer versions), then appends a single block when the demo declares
+ * CSS. If `custom_css` is empty, the previous block is removed and nothing is
+ * appended.
+ *
+ * @param array $demo Demo configuration.
+ * @return bool|WP_Error
  */
 function chow_apply_custom_css( $demo ) {
-    if ( ! isset( $demo['custom_css'] ) ) {
+    if ( empty( $demo['id'] ) ) {
         return true;
     }
-    
-    // Get current custom CSS
-    $current_css = wp_get_custom_css();
-    
-    // Append demo CSS
-    $new_css = $current_css . "\n\n/* " . $demo['id'] . " Demo CSS */\n" . $demo['custom_css'];
-    
-    // Save custom CSS
-    wp_update_custom_css_post( $new_css );
-    
+
+    $demo_id  = (string) $demo['id'];
+    $demo_css = isset( $demo['custom_css'] ) ? (string) $demo['custom_css'] : '';
+
+    // Read the raw stored CSS. wp_get_custom_css() applies filters we don't want
+    // when rewriting the post content.
+    $post        = wp_get_custom_css_post();
+    $current_css = ( $post && ! is_wp_error( $post ) ) ? (string) $post->post_content : '';
+
+    // Deduplicate: drop every block of this demo already present.
+    $new_css = chow_strip_demo_custom_css( $current_css, $demo_id );
+
+    if ( '' !== trim( $demo_css ) ) {
+        $new_css .= "\n\n/* " . $demo_id . " Demo CSS */\n"
+            . rtrim( $demo_css ) . "\n"
+            . '/* /' . $demo_id . " Demo CSS */";
+    }
+
+    $new_css = ltrim( $new_css, "\n\r" );
+
+    if ( $new_css !== $current_css ) {
+        wp_update_custom_css_post( $new_css );
+    }
+
     return true;
 }
 

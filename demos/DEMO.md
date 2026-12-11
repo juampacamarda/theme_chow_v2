@@ -6,15 +6,16 @@
 3. [Actualizaciones Críticas (2026-02-16)](#actualizaciones-críticas-2026-02-16)
 4. [Flujo Simplificado para Crear Demos](#flujo-simplificado-para-crear-demos)
 5. [Estructura General de un Demo](#estructura-general-de-un-demo)
-6. [Problemas Comunes y Soluciones](#problemas-comunes-y-soluciones)
-7. [Referencia de Campos SCF](#referencia-de-campos-scf)
-8. [Detalles de Estilos y Ajustes Visuales](#detalles-de-estilos-y-ajustes-visuales)
-9. [Guía de Prompts de Imágenes](#guía-de-prompts-de-imágenes)
-10. [Checklist Pre-Importación](#checklist-pre-importación)
-11. [Ejemplos de Código Correcto](#ejemplos-de-código-correcto)
-12. [Validation Script](#validation-script)
-13. [Troubleshooting](#troubleshooting)
-14. [Contacto y Reportes](#contacto-y-reportes)
+6. [Contrato de Términos WC (Categorías, Editoriales y Tags)](#contrato-de-términos-wc-categorías-editoriales-y-tags)
+7. [Problemas Comunes y Soluciones](#problemas-comunes-y-soluciones)
+8. [Referencia de Campos SCF](#referencia-de-campos-scf)
+9. [Detalles de Estilos y Ajustes Visuales](#detalles-de-estilos-y-ajustes-visuales)
+10. [Guía de Prompts de Imágenes](#guía-de-prompts-de-imágenes)
+11. [Checklist Pre-Importación](#checklist-pre-importación)
+12. [Ejemplos de Código Correcto](#ejemplos-de-código-correcto)
+13. [Validation Script](#validation-script)
+14. [Troubleshooting](#troubleshooting)
+15. [Contacto y Reportes](#contacto-y-reportes)
 
 ---
 
@@ -133,7 +134,7 @@ Estas correcciones ya están aplicadas en el código base y deben tenerse en cue
 
 Usar este flujo evita la mayoría de errores:
 
-1. **Crear/editar** `demos/demo-[nombre].php` con estructura base (company, categories, products, pages, forms, home, menu, custom_css).
+1. **Crear/editar** `demos/demo-[nombre].php` con estructura base (company, categories, brands, tags, products, pages, forms, home, menu, custom_css).
 2. **Validar nombres de imágenes** contra `demos/[nombre]/images/`.
 3. **Importar con "Restaurar Plantilla"** desde admin.
 4. **Verificar 4 puntos clave**:
@@ -161,8 +162,10 @@ function chow_get_demo_nombre() {
         'card_style'  => 'hover_visual',              // Estilo de tarjetas de producto
         
         'company'     => array( ... ),                // Configuración de empresa
-        'categories'  => array( ... ),                // Categorías de productos
-        'products'    => array( ... ),                // Productos
+        'categories'  => array( ... ),                // Categorías de productos (+ meta de presentación)
+        'brands'      => array( ... ),                // Editoriales product_brand (+ meta)
+        'tags'        => array( ... ),                // Tags product_tag (sin SCF)
+        'products'    => array( ... ),                // Productos (incluye brand y tags)
         'pages'       => array( ... ),                // Páginas
         'forms'       => array( ... ),                // Formularios CF7
         'home'        => array( ... ),                // Configuración de homepage
@@ -171,6 +174,132 @@ function chow_get_demo_nombre() {
     );
 }
 ```
+
+---
+
+## Contrato de Términos WC (Categorías, Editoriales y Tags)
+
+Desde BACK-008C el importer crea/reutiliza términos de WooCommerce y su
+metadata de presentación. WooCommerce sigue siendo la fuente de verdad del
+nombre, slug, descripción, jerarquía y archivo; la metadata de presentación se
+lee con los helpers de `inc/term-fields.php` (BACK-015).
+
+### `categories`
+
+```php
+'categories' => array(
+    array(
+        'name'        => 'Novelas',
+        'slug'        => 'novelas',
+        'description' => 'Novelas de ficción, misterio y aventura', // Descripción del término (archivo).
+        'parent'      => '', // Opcional: slug del término padre.
+        'meta'        => array(
+            'descripcion_corta' => 'Ficción para perderse', // Tarjetas/home, NO reemplaza description.
+            'color'             => '#2c3e50',               // HEX validado con sanitize_hex_color().
+            'destacado'         => true,                    // Alimenta chow_get_featured_terms().
+            'orden'             => 10,                      // Menor primero; 0 = sin preferencia.
+            // 'thumbnail'      => 'libreria-cat-novelas.webp', // Opcional; usa thumbnail_id nativo.
+        ),
+    ),
+),
+```
+
+- `description` es la descripción del término WC (se muestra en el archivo).
+- `meta.descripcion_corta` es solo para tarjetas/home; no duplicar el texto
+  largo de `description`.
+- `meta.thumbnail` (o `meta.imagen`/`meta.logo`) es un alias de importación: el
+  importer lo resuelve a un attachment existente y escribe el `thumbnail_id`
+  nativo. No se crean campos SCF de imagen. Si el asset no existe, se omite.
+
+### `brands`
+
+```php
+'brands' => array(
+    array(
+        'name'        => 'Ediciones Bruma',
+        'slug'        => 'ediciones-bruma',
+        'description' => 'Editorial independiente de narrativa contemporánea.',
+        'meta'        => array(
+            'descripcion_corta' => 'Narrativa contemporánea',
+            'color'             => '#3d5a80',
+            'destacado'         => true,
+            'orden'             => 10,
+        ),
+    ),
+),
+```
+
+- Usa la taxonomía nativa `product_brand` de WooCommerce. Si no existe, el
+  importer registra un warning y omite las editoriales; no es fatal.
+- Solo se declaran las editoriales que usan los productos.
+
+### `tags`
+
+```php
+'tags' => array(
+    array(
+        'name'        => 'Novedad',
+        'slug'        => 'novedad',
+        'description' => 'Ingresos recientes del catálogo.',
+    ),
+),
+```
+
+- `product_tag` no tiene grupo SCF en v1: solo identidad y asignación.
+- No se promete como filtro de layered nav.
+
+### Productos
+
+Cada producto declara la editorial y los tags además de su categoría:
+
+```php
+'category' => 'Novelas',
+'brand'    => 'Ediciones Bruma',
+'tags'     => array( 'Novedad', 'Recomendado' ),
+```
+
+### Orden e idempotencia
+
+1. Importar imágenes.
+2. Crear/reutilizar `product_cat` + metadata.
+3. Crear/reutilizar `product_brand` + metadata (si la taxonomía existe).
+4. Crear/reutilizar `product_tag` (sin metadata SCF).
+5. Crear productos.
+6. Asignar categoría, `brand` y `tags` a cada producto.
+
+Reglas:
+
+- Los términos se buscan por `slug`; nunca se renombran ni se cambia el slug de
+  un término existente.
+- `description` se actualiza solo si el término fue creado por la demo o si la
+  descripción actual está vacía. Nunca se pisa una descripción de usuario.
+- La metadata de presentación se reescribe para términos de la demo; en
+  términos reutilizados de usuario solo se completan valores vacíos.
+- Los términos creados por la demo se marcan con `_demo_id` (term meta). Los
+  términos reutilizados de usuario no se marcan.
+- La metadata se escribe con `update_term_meta()` usando el mismo nombre que el
+  campo SCF (`descripcion_corta`, `color`, `destacado`, `orden`). BACK-015 lee
+  con `get_term_meta()`; no depende de que SCF esté activo.
+- `thumbnail_id` solo se escribe si el demo declara un asset que existe en
+  `attachment_ids`; si no, se omite.
+
+### Limpieza
+
+`chow_clear_demo_content()` ejecuta `chow_delete_demo_terms()` después de borrar
+los productos de la demo. Un término se borra solo si:
+
+- tiene `_demo_id` de esa demo;
+- tiene `count === 0` después de recalcular el conteo;
+- no tiene objetos asociados (protege borradores u otros estados que el conteo
+  publicado no cuenta);
+- no tiene hijos;
+- no es el término por defecto de WooCommerce (`default_product_cat`).
+
+No se borran términos de usuario, términos de otras demos ni definiciones de
+atributos globales. Los términos usados por productos ajenos se conservan.
+
+> Nota: `chow_delete_existing_products()` conserva su comportamiento actual
+> (borra todos los productos de WooCommerce antes de importar). No se modificó.
 
 ---
 
@@ -792,6 +921,16 @@ Antes de crear un nuevo demo, verificar:
 ### ✅ Categorías
 - [ ] Cada categoría tiene: `name`, `slug`, `description`
 - [ ] Slugs son únicos
+- [ ] `meta` de presentación (opcional pero recomendado): `descripcion_corta`, `color`, `destacado`, `orden`
+- [ ] `meta.descripcion_corta` NO duplica la descripción del término
+- [ ] Si se usa imagen de categoría, `meta.thumbnail` apunta a un asset existente en `demos/[nombre]/images/`
+
+### ✅ Editoriales y Tags
+- [ ] `brands` declara solo las editoriales usadas por los productos
+- [ ] Cada editorial tiene: `name`, `slug`, `description` y `meta` de presentación
+- [ ] `tags` declara tags útiles (sin metadata SCF en v1)
+- [ ] Cada producto tiene `brand` (nombre de editorial) y `tags` (array de nombres)
+- [ ] La taxonomía nativa `product_brand` está disponible (WooCommerce 10.5.1+); si falta, el importer avisa y omite
 
 ### ✅ Formularios CF7
 - [ ] Cada formulario tiene: `name`, `form_tag`
@@ -1023,6 +1162,8 @@ echo 'Validando demo: ' . \$demo['name'] . PHP_EOL;
 echo 'ID: ' . \$demo['id'] . PHP_EOL;
 echo 'Productos: ' . count(\$demo['products']) . PHP_EOL;
 echo 'Categorías: ' . count(\$demo['categories']) . PHP_EOL;
+echo 'Editoriales: ' . count(\$demo['brands']) . PHP_EOL;
+echo 'Tags: ' . count(\$demo['tags']) . PHP_EOL;
 echo 'Páginas: ' . count(\$demo['pages']) . PHP_EOL;
 echo 'Formularios: ' . count(\$demo['forms']) . PHP_EOL;
 echo 'OK!' . PHP_EOL;
@@ -1061,6 +1202,12 @@ echo 'OK!' . PHP_EOL;
 1. Confirmar que WooCommerce está activo
 2. Revisar logs de importación: debe verse limpieza previa de productos antes del PASO 4
 3. Si quedan productos viejos, volver a correr "Restaurar Plantilla" y validar errores en log
+
+### Editoriales o tags no se asignan
+1. Verificar que la taxonomía nativa `product_brand` exista (WooCommerce 10.5.1+); si falta, el log muestra un warning y las editoriales se omiten sin romper la importación.
+2. Confirmar que cada producto declara `brand` y `tags` con nombres idénticos a los de `brands` y `tags`.
+3. Revisar que los términos no estén bloqueados por un slug de usuario: el importer reutiliza el término por slug y no renombra.
+4. Recordar que `product_tag` no tiene metadata SCF en v1: solo se asigna.
 
 ### Imágenes de fondo no cargan
 1. ✅ **RESUELTO (Commit ed4646c)**: Soporte completo para .webp en backgrounds (newsletter, redes)

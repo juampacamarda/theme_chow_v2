@@ -48,13 +48,13 @@ if ($has_slider_data) {
 			<span aria-hidden="true">
 				<img src="<?php echo get_template_directory_uri(); ?>/assets/img/slide/control-prev.png" alt="">
 			</span>
-			<span class="sr-only">Previous</span>
+			<span class="visually-hidden">Anterior</span>
 		</a>
 		<a class="carousel-control-next" href="#slide-home" data-bs-slide="next">
 			<span aria-hidden="true">
 				<img src="<?php echo get_template_directory_uri(); ?>/assets/img/slide/control-next.png" alt="">
 			</span>
-			<span class="sr-only">Next</span>
+			<span class="visually-hidden">Siguiente</span>
 		</a>
 	</div>
 </section>

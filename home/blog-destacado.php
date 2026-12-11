@@ -20,9 +20,8 @@
                                 <div class="col-md-7">
                                 <?php if ( has_post_thumbnail() ) { ?>
                                     <a href="<?php the_permalink(); ?>">
-                                    <div class="card-img-top ficha-thumbnail" style = "background-position: center; background-image: url(<?php echo get_the_post_thumbnail_url($post_id); ?>); background-size: cover; height: 100%;"></div>
+                                    <div class="card-img-top ficha-thumbnail" style="background-position: center; background-image: url(<?php echo esc_url( get_the_post_thumbnail_url( get_the_ID() ) ); ?>); background-size: cover; height: 100%;"></div>
                                     <div class="hover card-img-top">
-                                        <img src="<?php echo get_template_directory_uri(); ?>/assets/img/iso-blanco.png" alt="Logo-Outlet" class="img-fluid d-block">
                                         <h3>Leer Más</h3>
                                     </div>
                                     </a>

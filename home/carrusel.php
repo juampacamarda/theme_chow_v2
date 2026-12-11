@@ -1,3 +1,24 @@
+<?php
+/**
+ * Sección de Productos Destacados — Layout dinámico
+ * 
+ * Lee layout_carrusel_destacados (SCF) para decidir:
+ *   'grid'     → home/carrusel-grid.php  (grid de imágenes 1:1 con labels)
+ *   'carrusel' → Owl Carousel tradicional (código abajo)
+ * 
+ * @version 2.0
+ */
+
+$layout = get_field( 'layout_carrusel_destacados', 'option' ) ?: 'carrusel';
+
+// Si es grid, delegar al nuevo template part
+if ( 'grid' === $layout ) {
+    get_template_part( 'home/carrusel', 'grid' );
+    return;
+}
+
+// Layout por defecto: carrusel Owl
+?>
 <section id="prod-botonera">
     <div class="container-fluid">
         <?php 

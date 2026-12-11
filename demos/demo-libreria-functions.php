@@ -78,7 +78,23 @@ function chow_fix_demo_menu_links( $imported_demo_id = null ) {
  * Inicializador del demo Librería
  * Engancha funciones específicas cuando se activa la demo
  */
+/**
+ * Enqueue librería demo-specific stylesheet
+ * Se carga solo cuando esta demo está activa
+ */
+function chow_demo_libreria_enqueue_styles() {
+    wp_enqueue_style(
+        'chow-libreria',
+        get_template_directory_uri() . '/demos/libreria/chow-theme.css',
+        array( 'chow-components' ),
+        '1.0'
+    );
+}
+
 function chow_demo_libreria_init() {
+    // Enqueue CSS demo-specific
+    add_action( 'wp_enqueue_scripts', 'chow_demo_libreria_enqueue_styles', 25 );
+    
     // Ejecutar fix de URLs al cambiar tema o después de importar
     add_action( 'after_switch_theme', 'chow_fix_demo_menu_links' );
     add_action( 'chow_demo_imported', 'chow_fix_demo_menu_links' );

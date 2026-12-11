@@ -33,7 +33,7 @@
                         <div class="img-loop-wrap card-img-top">
                             <?php if (has_post_thumbnail( $post->ID ) ): ?>
                             <?php $image = wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'single-post-thumbnail' ); ?>
-                                <img src="<?php echo $image[0]; ?>" alt="" class="img-fluid d-block mx-auto">
+                                <img src="<?php echo esc_url( $image[0] ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" class="img-fluid d-block mx-auto" loading="lazy">
                             <?php endif; ?>
                         </div>
                         

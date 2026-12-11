@@ -1,10 +1,9 @@
 jQuery(document).ready(function ($) {
 
-    AOS.init();
+    if (window.AOS) {
+        AOS.init();
+    }
 
-    $('.carousel').carousel({
-        interval: 5000
-    })
     //fin script carousels
     $(document).ready(function() {
         var $navbar = $("#menu-theme");
@@ -31,40 +30,42 @@ jQuery(document).ready(function ($) {
 
     });
 
-    $('#slide-prod').owlCarousel({
-        loop:true,
-        margin:10,
-        nav:true,
-        dots:true,
-        autoplay:true,
-        autoplayTimeout:4000,
-        autoplayHoverPause:true,
-        responsive:{
-            0:{
-                items:1
-            },
-            1000:{
-                items:5
+    if ($.fn.owlCarousel) {
+        $('#slide-prod').owlCarousel({
+            loop:true,
+            margin:10,
+            nav:true,
+            dots:true,
+            autoplay:true,
+            autoplayTimeout:4000,
+            autoplayHoverPause:true,
+            responsive:{
+                0:{
+                    items:1
+                },
+                1000:{
+                    items:5
+                }
             }
-        }
-    });
-    $('#slide-clientes').owlCarousel({
-        loop:true,
-        margin:10,
-        nav:false,
-        dots:true,
-        autoplay:true,
-        autoplayTimeout:5000,
-        autoplayHoverPause:true,
-        responsive:{
-            0:{
-                items:1
-            },
-            1000:{
-                items:7
+        });
+        $('#slide-clientes').owlCarousel({
+            loop:true,
+            margin:10,
+            nav:false,
+            dots:true,
+            autoplay:true,
+            autoplayTimeout:5000,
+            autoplayHoverPause:true,
+            responsive:{
+                0:{
+                    items:1
+                },
+                1000:{
+                    items:7
+                }
             }
-        }
-    });
+        });
+    }
 
     $(".btn-down").on("click", function (e) {
     // 1
@@ -127,24 +128,26 @@ jQuery(document).ready(function ($) {
     // Code that uses jQuery's $ can follow here.
 
     // Inicializar carrusel de bloques de productos dinámicos
-$('.productos-carousel').owlCarousel({
-    loop: true,
-    margin: 20,
-    nav: true,
-    dots: false,
-    autoplay: false,
-    responsive: {
-        0: {
-            items: 2,
-            margin: 2
-        },
-        768: {
-            items: 3
-        },
-        992: {
-            items: 4
+if ($.fn.owlCarousel) {
+    $('.productos-carousel').owlCarousel({
+        loop: true,
+        margin: 20,
+        nav: true,
+        dots: false,
+        autoplay: false,
+        responsive: {
+            0: {
+                items: 2,
+                margin: 2
+            },
+            768: {
+                items: 3
+            },
+            992: {
+                items: 4
+            }
         }
-    }
-});
+    });
+}
 
 })

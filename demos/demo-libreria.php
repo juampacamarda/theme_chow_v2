@@ -5,7 +5,7 @@
  * 
  * This file contains all data needed to import the Librería demo:
  * - 8 products with metadata
- * - 3 product categories
+ * - 3 product categories, 7 editorial brands and 4 tags
  * - 4 pages (Institucional, FAQ, Contacto, Home)
  * - 3 Contact Form 7 forms
  * - Theme options and styling
@@ -20,7 +20,7 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
             'description' => 'Un sitio elegante para una tienda de libros con catálogo de novelas, poesía y autoayuda. Incluye 8 productos destacados, página de preguntas frecuentes y formularios de contacto.',
             'image'       => 'libreria-cover.webp', // Demo card image
             'version'     => '1.0',
-            'card_style'  => 'hover_visual', // Estilo de tarjeta por defecto: 'classic' o 'hover_visual'
+            'card_style'  => 'classic', // Estilo de tarjeta por defecto: classic (info siempre visible, ideal para librería)
             
             // Company Configuration
             'company' => array(
@@ -42,21 +42,152 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
             ),
             
             // Product Categories
+            // `description` is the WooCommerce term description (archive).
+            // `meta.descripcion_corta` is only for cards/home and must not
+            // duplicate the long term description.
             'categories' => array(
                 array(
                     'name'        => 'Novelas',
                     'slug'        => 'novelas',
                     'description' => 'Novelas de ficción, misterio y aventura',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Ficción para perderse',
+                        'color'             => '#2c3e50',
+                        'destacado'         => true,
+                        'orden'             => 10,
+                    ),
                 ),
                 array(
                     'name'        => 'Poesía',
                     'slug'        => 'poesia',
                     'description' => 'Colecciones de poesía clásica y contemporánea',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Verso clásico y contemporáneo',
+                        'color'             => '#8a6d3b',
+                        'destacado'         => true,
+                        'orden'             => 20,
+                    ),
                 ),
                 array(
                     'name'        => 'Autoayuda',
                     'slug'        => 'autoayuda',
                     'description' => 'Libros de desarrollo personal y autoconocimiento',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Crecimiento personal y aprendizaje',
+                        'color'             => '#2f6f5e',
+                        'destacado'         => false,
+                        'orden'             => 30,
+                    ),
+                ),
+            ),
+
+            // Editorial Brands (native WooCommerce `product_brand` taxonomy).
+            // Only the brands used by the demo products are declared.
+            // No category/brand assets exist yet in demos/libreria/images, so
+            // `meta.thumbnail` is intentionally omitted; the importer only
+            // writes the native `thumbnail_id` when an asset exists.
+            'brands' => array(
+                array(
+                    'name'        => 'Ediciones Bruma',
+                    'slug'        => 'ediciones-bruma',
+                    'description' => 'Editorial independiente de narrativa contemporánea.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Narrativa contemporánea',
+                        'color'             => '#3d5a80',
+                        'destacado'         => true,
+                        'orden'             => 10,
+                    ),
+                ),
+                array(
+                    'name'        => 'Editorial Malecón',
+                    'slug'        => 'editorial-malecon',
+                    'description' => 'Ensayo, filosofía y pensamiento contemporáneo.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Ensayo y filosofía',
+                        'color'             => '#8a6d3b',
+                        'destacado'         => true,
+                        'orden'             => 20,
+                    ),
+                ),
+                array(
+                    'name'        => 'Editorial Marea',
+                    'slug'        => 'editorial-marea',
+                    'description' => 'Thriller, misterio y narrativa de suspenso.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Misterio y suspenso',
+                        'color'             => '#2f4858',
+                        'destacado'         => true,
+                        'orden'             => 30,
+                    ),
+                ),
+                array(
+                    'name'        => 'Archivo Privado',
+                    'slug'        => 'archivo-privado',
+                    'description' => 'Ediciones especiales y documentos históricos.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Ediciones especiales',
+                        'color'             => '#6b4c3b',
+                        'destacado'         => false,
+                        'orden'             => 40,
+                    ),
+                ),
+                array(
+                    'name'        => 'Taller Literario',
+                    'slug'        => 'taller-literario',
+                    'description' => 'Manuales de escritura y oficios del libro.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Escritura y oficio',
+                        'color'             => '#7a5c9e',
+                        'destacado'         => false,
+                        'orden'             => 50,
+                    ),
+                ),
+                array(
+                    'name'        => 'Tecnología Práctica',
+                    'slug'        => 'tecnologia-practica',
+                    'description' => 'Libros técnicos y aprendizaje aplicado.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Tecnología aplicada',
+                        'color'             => '#3c6e71',
+                        'destacado'         => false,
+                        'orden'             => 60,
+                    ),
+                ),
+                array(
+                    'name'        => 'Poesía Viva',
+                    'slug'        => 'poesia-viva',
+                    'description' => 'Poesía contemporánea y voces nuevas.',
+                    'meta'        => array(
+                        'descripcion_corta' => 'Voces nuevas',
+                        'color'             => '#9c6644',
+                        'destacado'         => true,
+                        'orden'             => 70,
+                    ),
+                ),
+            ),
+
+            // Tags (native WooCommerce `product_tag` taxonomy).
+            // No SCF group in v1: identity/assignment only.
+            'tags' => array(
+                array(
+                    'name'        => 'Novedad',
+                    'slug'        => 'novedad',
+                    'description' => 'Ingresos recientes del catálogo.',
+                ),
+                array(
+                    'name'        => 'Recomendado',
+                    'slug'        => 'recomendado',
+                    'description' => 'Selección del equipo de librería.',
+                ),
+                array(
+                    'name'        => 'Edición limitada',
+                    'slug'        => 'edicion-limitada',
+                    'description' => 'Tiradas cortas y piezas especiales.',
+                ),
+                array(
+                    'name'        => 'Premio',
+                    'slug'        => 'premio',
+                    'description' => 'Obras reconocidas por premios literarios.',
                 ),
             ),
             
@@ -73,6 +204,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 50,
                     'image'             => 'libreria-producto01.webp',
                     'category'          => 'Autoayuda',
+                    'brand'             => 'Ediciones Bruma',
+                    'tags'              => array( 'Recomendado' ),
                     'featured'          => true,
                     'on_sale'           => false,
                 ),
@@ -88,6 +221,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 35,
                     'image'             => 'libreria-producto02.webp',
                     'category'          => 'Autoayuda',
+                    'brand'             => 'Editorial Malecón',
+                    'tags'              => array( 'Novedad' ),
                     'featured'          => true,
                     'on_sale'           => true,
                 ),
@@ -103,6 +238,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 0,
                     'image'             => 'libreria-producto03.webp',
                     'category'          => 'Novelas',
+                    'brand'             => 'Archivo Privado',
+                    'tags'              => array( 'Edición limitada' ),
                     'featured'          => false,
                     'on_sale'           => false,
                 ),
@@ -118,6 +255,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 28,
                     'image'             => 'libreria-producto04.webp',
                     'category'          => 'Autoayuda',
+                    'brand'             => 'Taller Literario',
+                    'tags'              => array( 'Recomendado' ),
                     'featured'          => true,
                     'on_sale'           => true,
                 ),
@@ -133,6 +272,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 120,
                     'image'             => 'libreria-producto07.webp',
                     'category'          => 'Novelas',
+                    'brand'             => 'Editorial Marea',
+                    'tags'              => array( 'Novedad', 'Recomendado' ),
                     'featured'          => true,
                     'on_sale'           => false,
                     'bestseller'        => true,
@@ -149,6 +290,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 75,
                     'image'             => 'libreria-producto06.webp',
                     'category'          => 'Autoayuda',
+                    'brand'             => 'Tecnología Práctica',
+                    'tags'              => array( 'Novedad' ),
                     'featured'          => true,
                     'on_sale'           => false,
                 ),
@@ -164,6 +307,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 42,
                     'image'             => 'libreria-producto05.webp',
                     'category'          => 'Poesía',
+                    'brand'             => 'Poesía Viva',
+                    'tags'              => array( 'Premio' ),
                     'featured'          => false,
                     'on_sale'           => true,
                 ),
@@ -179,6 +324,8 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                     'stock'             => 15,
                     'image'             => 'libreria-producto08.webp',
                     'category'          => 'Novelas',
+                    'brand'             => 'Ediciones Bruma',
+                    'tags'              => array( 'Edición limitada' ),
                     'featured'          => true,
                     'on_sale'           => true,
                 ),
@@ -390,7 +537,7 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                         'cantidad'    => 4,
                         'layout'      => 'columnas',
                         'columnas'    => 'col-lg-3',
-                        'card_style'  => 'hover_visual',
+                        'card_style'  => 'classic',
                     ),
                     array(
                         'titulo'      => 'Recomendados',
@@ -399,7 +546,7 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                         'cantidad'    => 6,
                         'layout'      => 'carousel',
                         'columnas'    => 'col-lg-3',
-                        'card_style'  => 'hover_visual',
+                        'card_style'  => 'classic',
                     ),
                 ),
                 
@@ -460,6 +607,7 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                  ),
                 
                 // Sections visibility
+                'layout_carrusel_destacados' => 'grid', // grid = imágenes 1:1 con label, carrusel = Owl Carousel
                 'sections' => array(
                     'slide'              => true,
                     'productos-1'        => true,
@@ -470,29 +618,13 @@ if ( ! function_exists( 'chow_get_demo_libreria' ) ) {
                 ),
             ),
             
-            // Custom CSS
-            'custom_css' => <<<CSS
-/* Librería Demo - Estilos personalizados */
-#clientes-botonera { 
-    display: none !important; 
-}
-
-/* Ajuste de altura del slider a 600px */
-.main-slider-class {
-    height: 600px !important;
-}
-.main-slider-class .slick-list,
-.main-slider-class .slick-track,
-.main-slider-class .slick-slide img {
-    height: 100% !important;
-    object-fit: cover !important;
-}
-
-/* Alto fijo de 650px para div dentro del carousel-item */
-.carousel-item > div {
-    height: 650px !important;
-}
-CSS,
+            // Custom CSS — sin overrides inline.
+            // El CSS visual completo está en demos/libreria/chow-theme.css y la
+            // altura del hero la gobierna .carousel-item (no el div interno, que
+            // ya trae height: 450px inline en home/slide.php).
+            // Se deja la clave vacía para que el importer elimine bloques previos
+            // del demo al reimportar (ver chow_apply_custom_css()).
+            'custom_css' => '',
             
             // Menu
             'menu' => array(

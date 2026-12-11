@@ -1,0 +1,1042 @@
+/* ============================================================
+   Chow Theme — Páginas de Tinta (Librería)
+   Overrides demo-specific para el look navy + plateado.
+   Se carga SOLO cuando la demo librería está activa.
+   Selectores de alta especificidad: ganan a Bootstrap y base-style.
+   ============================================================ */
+
+/* --- Google Fonts: Lato + Playfair Display --- */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css');
+
+/* --- Tokens específicos de esta demo --- */
+:root {
+    --chow-font: 'Lato', sans-serif;
+    --chow-font-serif: 'Playfair Display', Georgia, serif;
+    --chow-bam-dark: #002855;
+
+    /* Accent cálido: terracota/ocre */
+    --chow-accent: #c17854;
+    --chow-accent-hover: #a55f3d;
+
+    /* Escala de grises */
+    --chow-text-strong: #1d1d1b;
+    --chow-text-medium: #555555;
+    --chow-text-light: #888888;
+    --chow-text-muted: #aaaaaa;
+
+    /* Escala modular de espaciado */
+    --chow-space-md: 60px;
+    --chow-space-lg: 80px;
+    --chow-space-xl: 100px;
+
+    /* Línea separadora suave */
+    --chow-separator: #e8e8e8;
+
+    /* Timing */
+    --chow-transition: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   TIPOGRAFÍA — Jerarquía serif/sans
+   ============================================================ */
+body {
+    font-family: var(--chow-font) !important;
+    color: var(--chow-text-strong) !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Display / Hero titles: serif */
+h1, .h1,
+#home-carousel .content-slide h1,
+#slide-home .content-slide h1,
+.hero-section .hero-title {
+    font-family: var(--chow-font-serif) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.5px !important;
+    line-height: 1.1 !important;
+}
+
+/* Section titles: serif */
+h2, .h2,
+.chow-section-title,
+#prod-botonera .tittle-botonera h3,
+#prod-botonera .tittle-botonera .chow-section-title,
+.tittle-botonera h3,
+.bloque-header h2.titulo,
+h2.titulo,
+#seccion-redes h2,
+#seccion-redes h3,
+.related.products h2 {
+    font-family: var(--chow-font-serif) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.3px !important;
+    line-height: 1.15 !important;
+}
+
+/* Body / UI / buttons: sans-serif */
+p, li, span, a, button, input, label,
+.woocommerce-loop-product__title,
+.price, .woocommerce-Price-amount,
+.chow-btn, .add_to_cart_button,
+#menu-theme a, .nav-link {
+    font-family: var(--chow-font) !important;
+}
+
+/* ============================================================
+   1. HEADER — navy topbar + nav blanco + texto oscuro
+   Selectores de alta especificidad para ganar a:
+     - Bootstrap .navbar-dark .navbar-nav .nav-link
+     - chow-base-style.css #menu-theme a
+   ============================================================ */
+
+/* Sticky + sombra sutil */
+header {
+    position: sticky !important;
+    top: 0;
+    z-index: 1030;
+    box-shadow: rgba(0,0,0,0.06) 0 1px 4px;
+    min-height: auto !important;
+}
+
+/* Topbar fondo navy, padding reducido */
+header .topbar {
+    background: var(--chow_ppal) !important;
+    color: var(--chow_blanco) !important;
+    padding: 5px 0 !important;
+    font-size: 0.8rem;
+}
+header .topbar a { color: var(--chow_blanco) !important; text-decoration: none; }
+header .topbar a:hover { color: var(--chow_secundario) !important; }
+
+/* Topbar: logo */
+header .topbar .navbar-brand {
+    color: var(--chow_blanco) !important;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    padding: 0;
+    margin: 0;
+}
+header .topbar .navbar-brand img {
+    max-height: 32px;
+    width: auto;
+    /* El logo de marca es navy y el topbar de esta demo también: se fuerza
+       a blanco para que tenga contraste sobre el fondo. */
+    filter: brightness(0) invert(1);
+}
+
+/* Topbar: redes — SIN border-radius ni bg */
+header .topbar #tabla-navdatos .redes a,
+header .topbar .redes li a,
+#tabla-navdatos .redes a {
+    font-size: 0.95rem !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    color: var(--chow_blanco) !important;
+    padding: 0 !important;
+    margin: 0 6px !important;
+    display: inline-flex !important;
+    align-items: center;
+    transition: opacity var(--chow-transition);
+}
+header .topbar #tabla-navdatos .redes a:hover,
+#tabla-navdatos .redes a:hover {
+    opacity: 0.75;
+    background: transparent !important;
+}
+
+/* Topbar: carrito pill */
+header .topbar .chow-cart-contents,
+#tabla-navdatos .chow-cart-contents {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.10) !important;
+    color: var(--chow_blanco) !important;
+    padding: 5px 14px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 0 !important;
+    position: relative;
+    border: 0 !important;
+    text-decoration: none;
+    transition: all var(--chow-transition);
+}
+#tabla-navdatos .chow-cart-contents:hover {
+    background: var(--chow-accent) !important;
+    color: var(--chow_blanco) !important;
+}
+
+/* Quitar absolute positioning del contenedor derecho */
+.datos_right {
+    position: static !important;
+}
+
+/* Topbar layout: flex en lugar de absolute */
+#tabla-navdatos {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+#tabla-navdatos li {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: auto !important;
+    flex-direction: row !important;
+}
+#tabla-navdatos .chow-cart-contents:hover {
+    background: rgba(255,255,255,0.22) !important;
+    color: var(--chow_blanco) !important;
+}
+
+/* Quitar absolute positioning del contenedor derecho */
+.datos_right {
+    position: static !important;
+}
+
+/* Topbar layout: flex en lugar de absolute */
+#tabla-navdatos {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+#tabla-navdatos li {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: auto !important;
+    flex-direction: row !important;
+}
+
+/* ============================================================
+   NAV — fondo blanco, texto oscuro, gana a .navbar-dark
+   ============================================================ */
+
+/* Fondo blanco + borde inferior sutil */
+header nav#menu-theme,
+nav#menu-theme.navbar-dark,
+#menu-theme.navbar {
+    background-color: var(--chow_blanco) !important;
+    padding: 0 !important;
+    border-bottom: 1px solid var(--chow-separator);
+}
+
+/* Links del menú — selectores ultraprecisos contra Bootstrap .navbar-dark */
+header #menu-theme.navbar-dark .navbar-nav .nav-link,
+header #menu-theme .navbar-nav .nav-link,
+nav#menu-theme.navbar-dark ul li a,
+#menu-theme.navbar-dark .nav-link,
+#menu-theme a.nav-link {
+    color: var(--chow-text-strong) !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.8px !important;
+    text-transform: uppercase !important;
+    padding: 12px 12px !important;
+    transition: color var(--chow-transition);
+}
+header #menu-theme.navbar-dark .navbar-nav .nav-link:hover,
+header #menu-theme .navbar-nav .nav-link:hover,
+#menu-theme a.nav-link:hover,
+#menu-theme .current-menu-item .nav-link,
+header #menu-theme .current-menu-item > a {
+    color: var(--chow-accent) !important;
+}
+
+/* Toggler mobile */
+#menu-theme .navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--chow_secundario) !important;
+    border-radius: 0 !important;
+    padding: 6px 10px !important;
+    color: var(--chow_ppal) !important;
+    box-shadow: none !important;
+}
+#menu-theme .navbar-toggler:focus {
+    outline: 2px solid var(--chow_ppal);
+    outline-offset: 2px;
+}
+#menu-theme .navbar-toggler-icon {
+    display: inline-block;
+    width: 1.5em;
+    height: 1.5em;
+    vertical-align: middle;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(44,62,80,1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100%;
+}
+
+/* Logo mobile en navbar */
+#menu-theme .navbar-brand.d-block.d-lg-none {
+    font-family: var(--chow-font);
+    color: var(--chow_ppal) !important;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    padding: 10px 0 !important;
+}
+#menu-theme .navbar-brand.d-block.d-lg-none img { max-height: 40px; width: auto; }
+
+/* Navbar fijo: desde 768px el fondo pasa a blanco y el logo mobile (blanco) queda
+   invisible. Invertimos solo ese logo; el brand general y el topbar no entran en
+   nav.fixed-top. En <768px el navbar sigue navy (regla de más abajo) y el logo
+   blanco ya se ve, por eso la inversión se limita al rango de fondo blanco. */
+@media (min-width: 768px) {
+    nav.fixed-top .navbar-brand.d-block img {
+        filter: invert(.75);
+    }
+}
+
+/* Navbar brand general (desktop) — invisible en el menú blanco */
+#menu-theme .navbar-brand:not(.d-lg-none) { display: none; }
+
+/* Buscador en navbar */
+#zonabuscador .wc-search input,
+#menu-theme #zonabuscador input {
+    border: 1px solid var(--chow_secundario) !important;
+    border-radius: 0 !important;
+    padding: 6px 10px !important;
+    font-family: var(--chow-font) !important;
+    font-size: 0.82rem !important;
+    color: var(--chow_ppal) !important;
+    background: var(--chow-bg-alt) !important;
+}
+#zonabuscador .wc-search button,
+#menu-theme #zonabuscador #searchsubmit {
+    background: var(--chow_ppal) !important;
+    color: var(--chow_blanco) !important;
+    border: 0 !important;
+    padding: 6px 12px !important;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+#zonabuscador .widget-class {
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+/* Mobile: navbar-collapse */
+@media (max-width: 991px) {
+    #menu-theme .navbar-toggler {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #menu-theme .navbar-collapse {
+        border-top: 1px solid var(--chow_secundario);
+        padding: 8px 0;
+    }
+    header #menu-theme.navbar-dark .navbar-nav .nav-link {
+        padding: 10px 16px !important;
+        font-size: 0.9rem !important;
+    }
+}
+
+/* ============================================================
+   2. SLIDER — overlay gradient navy a la derecha
+   ============================================================ */
+
+/* El <a> ES el .carousel-item en home/slide.php; no hay un <a> interno.
+   No forzar display: Bootstrap ya hace block solo en el item activo; si se
+   fuerza en todos, los slides inactivos se apilan y se rompe el carrusel. */
+#home-carousel .carousel-item,
+#slide-home .carousel-item {
+    height: 70vh !important;
+    min-height: 400px !important;
+    max-height: 600px !important;
+    text-decoration: none !important;
+}
+#home-carousel .carousel-item > div,
+#slide-home .carousel-item > div {
+    width: 100% !important;
+    height: 100% !important;
+    background-size: cover !important;
+    background-position: center !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Content slide: posicionado a la izquierda, no centrado */
+#home-carousel .content-slide,
+#slide-home .content-slide {
+    position: relative !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 540px !important;
+    padding: 2rem !important;
+    z-index: 60 !important;
+    display: block !important;
+}
+#home-carousel .content-slide h1,
+#slide-home .content-slide h1 {
+    width: 100% !important;
+    margin: 0 0 0.75rem 0 !important;
+    text-align: left !important;
+    color: var(--chow_blanco) !important;
+    font-weight: 700 !important;
+    font-size: clamp(1.6rem, 3.5vw, 2.6rem) !important;
+    letter-spacing: 0.5px !important;
+    text-shadow: none !important;
+    line-height: 1.15 !important;
+}
+#home-carousel .content-slide p {
+    color: rgba(255,255,255,0.9) !important;
+    font-size: clamp(0.95rem, 1.3vw, 1.1rem) !important;
+    line-height: 1.5 !important;
+    margin-bottom: 1.2rem !important;
+    font-family: var(--chow-font) !important;
+}
+
+/* CTA en slider: accent */
+#home-carousel .content-slide .chow-btn,
+#home-carousel .content-slide a.chow-btn {
+    color: var(--chow_blanco) !important;
+    border-color: var(--chow_blanco) !important;
+    background: transparent !important;
+    transition: all var(--chow-transition) !important;
+}
+#home-carousel .content-slide .chow-btn:hover {
+    background: var(--chow_blanco) !important;
+    color: var(--chow_ppal) !important;
+    border-color: var(--chow_blanco) !important;
+}
+
+/* Overlay: gradient navy izquierda → transparente derecha */
+#home-carousel .overlay,
+#slide-home .overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(to right, rgba(44,62,80,0.85) 0%, rgba(44,62,80,0.25) 65%, transparent 100%) !important;
+    z-index: 5 !important;
+    display: block !important;
+    height: 100% !important;
+    width: 100% !important;
+}
+
+/* Controles: botones redondos semitransparentes */
+#home-carousel .carousel-control-prev,
+#home-carousel .carousel-control-next {
+    width: 44px !important;
+    height: 44px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    background: rgba(44,62,80,0.5) !important;
+    opacity: 0 !important;
+    transition: opacity var(--chow-transition) !important;
+}
+#home-carousel:hover .carousel-control-prev,
+#home-carousel:hover .carousel-control-next { opacity: 1 !important; }
+
+/* Indicadores: barras finas */
+#home-carousel .carousel-indicators {
+    margin-bottom: 1rem !important;
+}
+#home-carousel .carousel-indicators button {
+    width: 28px !important;
+    height: 3px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--chow_blanco) !important;
+    opacity: 0.45 !important;
+    margin: 0 4px !important;
+}
+#home-carousel .carousel-indicators button.active { opacity: 1 !important; }
+
+/* Mobile slider */
+@media (max-width: 767px) {
+    #home-carousel .carousel-item,
+    #slide-home .carousel-item { height: 55vh !important; max-height: 450px !important; }
+    #home-carousel .content-slide { padding: 1.5rem !important; }
+}
+@media (max-width: 575px) {
+    #home-carousel .carousel-item,
+    #slide-home .carousel-item { height: 45vh !important; min-height: 280px !important; }
+}
+
+/* ============================================================
+   3. FOOTER — fondo navy, texto plateado
+   ============================================================ */
+footer {
+    background: var(--chow_ppal) !important;
+    color: var(--chow_secundario) !important;
+    padding: 3rem 0 0 !important;
+    font-size: 0.9rem !important;
+    min-height: auto !important;
+}
+footer a { color: var(--chow_secundario) !important; }
+footer a:hover { color: var(--chow_blanco) !important; }
+
+#datafooter { padding: 0 !important; }
+#datafooter .col-md-4 { margin-bottom: 1.5rem !important; }
+
+.logo-ftr { margin-bottom: 1rem; }
+.logo-ftr img { max-height: 40px; width: auto; }
+
+.data-cliente p {
+    margin-bottom: 0.4rem !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    font-size: 0.9rem !important;
+}
+.data-cliente i {
+    width: 16px;
+    text-align: center;
+    margin-top: 4px;
+    color: rgba(255,255,255,0.5);
+}
+
+#mennu-footer .navbar { padding: 0 !important; }
+#mennu-footer ul {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+#mennu-footer ul li a {
+    font-size: 0.9rem !important;
+    padding: 2px 0 !important;
+    display: inline-block;
+}
+
+.logos-footer {
+    display: flex !important;
+    gap: 10px !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+}
+.logos-footer img {
+    max-height: 30px !important;
+    opacity: 0.6 !important;
+    transition: opacity var(--chow-transition);
+    margin: 0 !important;
+}
+.logos-footer img:hover { opacity: 1 !important; }
+
+.footer-2 {
+    background: rgba(0,0,0,0.15) !important;
+    padding: 1.2rem 0 !important;
+    margin-top: 2rem !important;
+    font-size: 0.8rem !important;
+    color: rgba(255,255,255,0.45) !important;
+    text-align: center !important;
+}
+
+/* ============================================================
+   4. HOME — Carrusel de productos + Image Grid
+   ============================================================ */
+
+/* Carrusel de productos destacados: fondo gris claro */
+#prod-botonera {
+    background: var(--chow-bg-alt) !important;
+    padding: var(--chow-space-lg) 0 !important;
+    border-top: 1px solid var(--chow-separator);
+}
+#prod-botonera .tittle-botonera h3,
+#prod-botonera .tittle-botonera .chow-section-title,
+.tittle-botonera h3 {
+    font-size: 2rem !important;
+    color: var(--chow_ppal) !important;
+    font-weight: 600 !important;
+    margin-bottom: 0.5rem !important;
+}
+#prod-botonera .descripcion-seccion,
+.descripcion-seccion {
+    color: var(--chow-text-medium) !important;
+    font-size: 0.95rem !important;
+    margin-bottom: 2rem !important;
+}
+
+/* Owl Carousel: navegación */
+.owl-nav button {
+    background: transparent !important;
+    color: var(--chow_ppal) !important;
+    transition: color var(--chow-transition);
+}
+.owl-nav button:hover { color: var(--chow-accent) !important; }
+
+/* Image grid section */
+.chow-image-grid-section {
+    background: var(--chow-bg-alt) !important;
+    padding: var(--chow-space-lg) 0 !important;
+    border-top: 1px solid var(--chow-separator);
+}
+
+/* ============================================================
+   4b. CARDS Y BOTONES — respiro interno y presencia
+   ============================================================ */
+
+/* Card classic: un solo marco y un ritmo interno único.
+   El borde, radio y sombra vienen del componente global; acá solo se
+   ajustan tipografía y espacio para la demo. */
+.chow-product-card-01 {
+    padding-bottom: 0 !important;
+    border: 1px solid var(--chow-separator);
+    border-radius: var(--chow-card-radius, 4px);
+    overflow: hidden;
+}
+.chow-product-card-01 .woocommerce-loop-product__title {
+    font-size: 1rem !important;
+    line-height: 1.35 !important;
+    padding: 14px 16px 4px !important;
+    color: var(--chow-text-strong) !important;
+}
+.chow-product-card-01 .price {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 16px 12px !important;
+    font-size: 1rem !important;
+    color: var(--chow-text-medium) !important;
+}
+.chow-product-card-01 .price .woocommerce-Price-amount {
+    color: var(--chow-text-strong) !important;
+}
+.chow-product-card-01 .price del {
+    color: var(--chow-text-light) !important;
+}
+
+/* Botón agregar al carrito: 100% ancho, pegado al pie de la card */
+.chow-product-card-01 .add_to_cart_button,
+.chow-product-card-01 .button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: calc(100% - 32px) !important;
+    min-height: 44px;
+    margin: auto 16px 16px !important;
+    padding: 12px 16px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.5px !important;
+    text-align: center !important;
+    transition: all var(--chow-transition) !important;
+}
+.chow-product-card-01 .add_to_cart_button:hover,
+.chow-product-card-01 .button:hover {
+    background: var(--chow-accent) !important;
+    color: var(--chow_blanco) !important;
+}
+
+/* Hover visual cards: CTA más presente */
+.chow-product-card-02 .chow-product-card-02-overlay .add_to_cart_button {
+    padding: 12px 24px !important;
+    background: var(--chow_blanco) !important;
+    color: var(--chow_ppal) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.5px !important;
+}
+.chow-product-card-02 .chow-product-card-02-overlay .add_to_cart_button:hover {
+    background: var(--chow-accent) !important;
+    color: var(--chow_blanco) !important;
+}
+
+/* Image grid labels: mejor legibilidad */
+.chow-image-card .chow-image-label {
+    font-size: 0.9rem !important;
+    padding: 14px !important;
+    background: linear-gradient(transparent, rgba(29,29,27,0.8)) !important;
+}
+
+/* ============================================================
+   5. HOME — Newsletter (overlay navy)
+   ============================================================ */
+#suscripcion-news {
+    background-color: transparent !important;
+    background-size: cover !important;
+    background-position: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 320px !important;
+    padding: var(--chow-space-lg) 0 !important;
+    /* El display lo gobierna Bootstrap: home/news.php declara
+       d-none d-lg-flex. Forzar flex acá (ID + !important) mostraba la sección
+       en móvil. align-items solo tiene efecto desde 992px. */
+    align-items: center !important;
+    border-top: 1px solid var(--chow-separator);
+    border-bottom: 1px solid var(--chow-separator);
+}
+#suscripcion-news::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(44,62,80,0.78) !important;
+    z-index: 1 !important;
+}
+#suscripcion-news .container {
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+.newcontenedor {
+    background: rgba(0,0,0,0.20) !important;
+    padding: 2.5rem !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    min-height: auto !important;
+    color: var(--chow_blanco) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
+.newcontenedor h3 {
+    color: var(--chow_blanco) !important;
+    font-size: 1.65rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 0.5rem !important;
+    padding-top: 0 !important;
+    font-family: var(--chow-font-serif) !important;
+}
+.newcontenedor .cursiva {
+    font-style: italic !important;
+    font-weight: 400 !important;
+    font-size: 0.95rem !important;
+    color: rgba(255,255,255,0.8) !important;
+    display: block !important;
+    margin-bottom: 0.5rem !important;
+    font-family: var(--chow-font) !important;
+    letter-spacing: 0.3px !important;
+}
+.newcontenedor .wpcf7-form {
+    margin-top: 0.75rem !important;
+}
+.newcontenedor .wpcf7-form input[type="email"] {
+    width: 100% !important;
+    max-width: 360px !important;
+    padding: 12px 16px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font-family: var(--chow-font) !important;
+    font-size: 0.95rem !important;
+    margin-bottom: 8px !important;
+    height: auto !important;
+}
+.newcontenedor .wpcf7-form input[type="submit"],
+.newcontenedor .wpcf7-form .wpcf7-submit {
+    background: var(--chow_secundario) !important;
+    color: var(--chow_ppal) !important;
+    font-family: var(--chow-font) !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+    padding: 12px 28px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    cursor: pointer !important;
+    transition: all var(--chow-transition) !important;
+}
+.newcontenedor .wpcf7-form input[type="submit"]:hover {
+    background: var(--chow-accent) !important;
+    color: var(--chow_blanco) !important;
+}
+
+/* ============================================================
+   6. HOME — Redes Sociales (overlay navy, iconos outline)
+   ============================================================ */
+#seccion-redes {
+    background-color: transparent !important;
+    background-size: cover !important;
+    background-position: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+    padding: var(--chow-space-xl) 0 !important;
+    color: var(--chow_blanco) !important;
+    text-align: center !important;
+    border-top: 1px solid var(--chow-separator);
+}
+#seccion-redes::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(44,62,80,0.80) !important;
+    z-index: 1 !important;
+}
+#seccion-redes .container {
+    position: relative !important;
+    z-index: 2 !important;
+}
+#seccion-redes h2,
+#seccion-redes h3 {
+    color: var(--chow_blanco) !important;
+    font-weight: 600 !important;
+    margin-bottom: 0.75rem !important;
+    font-size: 1.85rem !important;
+}
+#seccion-redes p {
+    color: rgba(255,255,255,0.8) !important;
+    font-size: 0.95rem !important;
+    margin-bottom: 1.5rem !important;
+}
+
+#seccion-redes .redes.nav {
+    gap: 16px !important;
+    margin-top: 1.5rem !important;
+    justify-content: center !important;
+}
+#seccion-redes .redes li,
+#seccion-redes .redes.nav li {
+    margin: 0 !important;
+}
+#seccion-redes .redes li a,
+#seccion-redes .redes.nav li a {
+    width: 50px !important;
+    height: 50px !important;
+    border: 2px solid var(--chow_blanco) !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    color: var(--chow_blanco) !important;
+    font-size: 1.3rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all var(--chow-transition) !important;
+}
+#seccion-redes .redes li a:hover,
+#seccion-redes .redes.nav li a:hover {
+    background: var(--chow-accent) !important;
+    color: var(--chow_blanco) !important;
+    border-color: var(--chow-accent) !important;
+}
+
+/* ============================================================
+   7. PÁGINAS INTERNAS — flexible-page (librería-specific)
+   ============================================================ */
+
+/* Hero section en páginas internas */
+.hero-section {
+    position: relative;
+    height: 260px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.hero-section .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(44,62,80,0.55);
+}
+.hero-section .hero-pretxt {
+    position: relative;
+    z-index: 2;
+    color: var(--chow_secundario);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+.hero-section .hero-title {
+    position: relative;
+    z-index: 2;
+    color: var(--chow_blanco);
+    font-weight: 600;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+.hero-section .hero-description {
+    position: relative;
+    z-index: 2;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+}
+
+/* Content wrapper */
+.page-content-wrapper {
+    padding: var(--chow-space-lg) 0;
+}
+.page-content-wrapper .content-text h2 {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    margin-top: 2.5rem;
+    color: var(--chow_ppal);
+    font-family: var(--chow-font-serif) !important;
+}
+.page-content-wrapper .content-text h2:first-child { margin-top: 0; }
+.page-content-wrapper .content-text p {
+    margin-bottom: 1rem;
+    line-height: 1.7;
+    color: var(--chow-text-medium);
+}
+
+/* FAQ accordion */
+.collapses-section .accordion-button {
+    font-family: var(--chow-font);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--chow-text-strong);
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid var(--chow-separator);
+    border-radius: 0;
+    padding: 1rem 0;
+}
+.collapses-section .accordion-button:not(.collapsed) {
+    color: var(--chow-accent);
+    background: transparent;
+}
+.collapses-section .accordion-body {
+    padding: 0.75rem 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--chow-text-medium);
+}
+
+/* Contact form */
+.wpcf7-form input:not([type="submit"]):not([type="checkbox"]),
+.wpcf7-form textarea {
+    border: 1px solid var(--chow-separator) !important;
+    border-radius: 0 !important;
+    font-family: var(--chow-font) !important;
+}
+.wpcf7-form input[type="submit"] {
+    background: var(--chow_ppal) !important;
+    color: var(--chow_blanco) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font-family: var(--chow-font) !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    padding: 12px 32px !important;
+    cursor: pointer !important;
+    transition: all var(--chow-transition) !important;
+}
+.wpcf7-form input[type="submit"]:hover {
+    background: var(--chow-accent) !important;
+}
+
+/* ============================================================
+   8. RESPONSIVE — ajustes mobile
+   ============================================================ */
+
+/* ============================================================
+   9. POLISH — tipografía, utilidades, edge cases
+   ============================================================ */
+
+/* Anular Raleway del base-style: títulos en serif */
+.cursiva,
+.tittle-botonera h3.cursiva,
+.bloque-header .titulo.cursiva,
+.bloque-header h2.titulo,
+h2.titulo {
+    font-family: var(--chow-font-serif) !important;
+    font-weight: 600 !important;
+    font-style: normal !important;
+    color: var(--chow_ppal) !important;
+}
+
+/* Sección de clientes/logos */
+#clientes-botonera {
+    background: var(--chow_ppal) !important;
+    padding: var(--chow-space-md) 0 !important;
+    color: var(--chow_blanco) !important;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+#clientes-botonera h3,
+#clientes-botonera h2 {
+    color: var(--chow_blanco) !important;
+    font-weight: 600 !important;
+}
+#clientes-botonera .owl-nav button {
+    color: var(--chow_blanco) !important;
+    transition: color var(--chow-transition);
+}
+#clientes-botonera .owl-nav button:hover {
+    color: var(--chow-accent) !important;
+}
+
+/* Fix descripción en bloques de productos */
+.bloque-header .descripcion,
+.descripcion-seccion {
+    color: var(--chow-text-medium) !important;
+    font-family: var(--chow-font) !important;
+    font-size: 0.95rem !important;
+}
+
+/* Enlaces del body: hover con accent */
+a:not(.chow-cart-contents):not(.add_to_cart_button):not(.button):not(.nav-link):not(#menu-theme a) {
+    transition: color var(--chow-transition);
+}
+a:not(.chow-cart-contents):not(.add_to_cart_button):not(.button):not(.nav-link):not(#menu-theme a):hover {
+    color: var(--chow-accent) !important;
+}
+
+/* ============================================================
+   10. RESPONSIVE — breakpoints
+   ============================================================ */
+@media (max-width: 991px) {
+    #datafooter .row { flex-direction: column; }
+    .logos-footer { justify-content: center !important; }
+    #prod-botonera,
+    .chow-image-grid-section,
+    #suscripcion-news,
+    #seccion-redes,
+    .page-content-wrapper {
+        padding: var(--chow-space-md) 0 !important;
+    }
+}
+@media (max-width: 767px) {
+    .hero-section { height: 200px; }
+    #seccion-redes { padding: var(--chow-space-md) 0 !important; }
+    #home-carousel .content-slide h1,
+    #slide-home .content-slide h1 {
+        font-size: clamp(1.5rem, 6vw, 2rem) !important;
+    }
+    .chow-product-card-01 .add_to_cart_button,
+    .chow-product-card-01 .button {
+        padding: 12px 16px !important;
+    }
+}
+@media (max-width: 575px) {
+    #suscripcion-news { min-height: 260px !important; }
+    .newcontenedor { padding: 1.5rem !important; }
+    #prod-botonera,
+    .chow-image-grid-section {
+        padding: var(--chow-space-md) 0 !important;
+    }
+}
+@media (max-width: 767.98px) {
+    header nav#menu-theme,
+    nav#menu-theme.navbar-dark,
+    #menu-theme.navbar {
+        background-color: var(--chow_ppal) !important;
+        border-bottom: 0;
+    }
+    #menu-theme a.nav-link,
+    header #menu-theme.navbar-dark .navbar-nav .nav-link,
+    header #menu-theme .navbar-nav .nav-link {
+        color: var(--chow_blanco) !important;
+    }
+    #menu-theme .navbar-toggler {
+        border-color: rgba(255,255,255,.65) !important;
+    }
+    #menu-theme .navbar-toggler-icon { filter: invert(1); }
+    #menu-theme .navbar-collapse { border-top-color: rgba(255,255,255,.25) !important; }
+}

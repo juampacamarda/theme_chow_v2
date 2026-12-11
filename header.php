@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html <?php language_attributes(); ?>>
 
 <head>
 		<!-- Required meta tags -->
@@ -21,10 +21,11 @@
 </head>
 
 <body <?php body_class() ?>>
+<?php wp_body_open(); ?>
 <div class="site-container">
 		<header>
-				<div class="container-fluid">
-						<div class="topbar d-none d-md-block">
+				<div class="topbar d-none d-md-block">
+						<div class="container-fluid">
 								<div class="row d-flex align-items-center  justify-content-between"> 
 
 										<div class="col-12 col-sm-5 col-md-5 d-flex align-items-center">
@@ -52,7 +53,7 @@
 																			$instagram_url = is_array($instagram) ? $instagram['url'] : $instagram;
 																		?>
 																		<li>
-																				<a href="<?php echo esc_url($instagram_url); ?>" target="_blank"><i class="fab fa-instagram"></i></a>
+																				<a href="<?php echo esc_url($instagram_url); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
 																		</li>
 																		<?php } ?>
 																		<?php $facebook = get_field('facebook_link', 'option');
@@ -60,12 +61,12 @@
 																			$facebook_url = is_array($facebook) ? $facebook['url'] : $facebook;
 																		?>
 																		<li>
-																				<a href="<?php echo esc_url($facebook_url); ?>" target="_blank"><i class="fab fa-facebook"></i></a>
+																				<a href="<?php echo esc_url($facebook_url); ?>" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
 																		</li>
 																		<?php } ?>
 																		<?php if ( get_field( 'telefonos', 'option') ) { ?>
 																		<li>
-																				<a href="tel:<?php the_field( 'telefonos', 'option' ); ?>"><i class="fa fa-phone"></i></a>
+																				<a href="tel:<?php echo esc_attr( get_field( 'telefonos', 'option' ) ); ?>" aria-label="Llamar por teléfono"><i class="fa fa-phone" aria-hidden="true"></i></a>
 																		</li>
 																		<?php } ?>
 																		<?php $whatsapp = get_field('wsp_link', 'option');
@@ -73,12 +74,12 @@
 																			$whatsapp_url = is_array($whatsapp) ? $whatsapp['url'] : $whatsapp;
 																		?>
 																		<li>
-																				<a href="https://wa.me/<?php echo esc_attr($whatsapp_url); ?>"><i class="fab fa-whatsapp"></i></a>
+																				<a href="https://wa.me/<?php echo esc_attr($whatsapp_url); ?>" aria-label="Escribir por WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
 																		</li>
 																		<?php } ?>
 																		<?php if ( get_field( 'mail', 'option') ) { ?>
 																		<li>
-																				<a href="mailto:<?php the_field( 'mail', 'option' ); ?>"><i class="fa fa-envelope"></i></a>
+																				<a href="mailto:<?php echo esc_attr( get_field( 'mail', 'option' ) ); ?>" aria-label="Enviar un correo"><i class="fa fa-envelope" aria-hidden="true"></i></a>
 																		</li>
 																		<?php } ?>
 																</ul>
@@ -87,11 +88,11 @@
 																<?php if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 																		$count = WC()->cart->cart_contents_count;
 																		?>
-																		<a class="chow-cart-contents btn chow-btn" href="<?php echo WC()->cart->get_cart_url(); ?>" title="<?php _e( 'View your shopping cart' ); ?>">
+																		<a class="chow-cart-contents btn chow-btn" href="<?php echo esc_url( wc_get_cart_url() ); ?>" title="<?php esc_attr_e( 'Ver mi compra', 'chow-theme' ); ?>">
 																			<i class="fa fa-shopping-basket" aria-hidden="true"></i> Mi Compra
-																				<?php if ( $count > 0 ) { ?>
-																				<span class="cart-contents-count"><?php echo esc_html( $count ); ?></span>
-																				<?php } ?>
+                                                                            <?php if ( $count > 0 ) { ?>
+                                                                            <span class="chow-cart-count"><?php echo esc_html( $count ); ?></span>
+                                                                            <?php } ?>
 																		</a>
 																
 																<?php } ?>
@@ -117,7 +118,7 @@
 										</div>
 								
 										<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo02"
-										aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
+										aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Alternar navegación">
 												<span class="navbar-toggler-icon"></span>
 										</button>
 										<div class="collapse navbar-collapse" id="navbarTogglerDemo02">
@@ -126,9 +127,7 @@
 														<?php wp_nav_menu(array(
 														'theme_location' => 'superior',
 														'depth'           => 2, // 1 = no dropdowns, 2 = with dropdowns.
-														'container' =>'div',
-														'container_class' => 'collapse navbar-collapse',
-														'container_id' => 'navbarTogglerDemo02',
+														'container' => false,
 														'menu_class' => 'navbar-nav mt-2 mt-lg-0',
 														'fallback_cb'  => 'WP_Bootstrap_Navwalker::fallback',
 														'walker' =>  new WP_Bootstrap_Navwalker(),

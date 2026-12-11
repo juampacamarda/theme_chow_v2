@@ -4,7 +4,7 @@
   <section>
             <?php if ( has_post_thumbnail() ) { ?>
                    
-                <div class="headdingpost" style = "background-position: center; background-image: url(<?php echo get_the_post_thumbnail_url($post_id); ?>); background-size: cover; height: 350px;">
+                <div class="headdingpost" style = "background-position: center; background-image: url(<?php echo esc_url( get_the_post_thumbnail_url( get_the_ID() ) ); ?>); background-size: cover; height: 350px;">
                   <h1 class="cursiva" style="font-weight:900">
                     <?php the_title(); ?></h1>
                   <small>
@@ -14,7 +14,7 @@
                    
                   <?php } else { ?>
                   
-                  <div class="headdingpost-b" style = "background-position: center; background-color:#971623; background-size: cover; height: 350px;">
+                  <div class="headdingpost-b" style="background-position: center; background-color: var(--chow_ppal); background-size: cover; height: 350px;">
                     <h1 class="cursiva" style="font-weight:900"><?php the_title(); ?></h1>
                     <small>
                        <?php the_category (); ?>
